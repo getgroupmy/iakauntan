@@ -5654,6 +5654,16 @@ page and renumbering would quietly break the reference.
     Locally `app.landed_cost_goods_arrived` hashes `cc5ebea4` and
     `app.a_landed_cost_run_follows_its_goods` `d5028850`, both
     definers, and the two triggers together `f34bbcb9`.
+    **Applied, and read back** (24 November, read-only, after run
+    45402859832 on `f3d4eb8` had applied the migrations, its three
+    deploy jobs present; its Android build hit the GitHub API rate
+    limit at `setup-java` once more, 44.228.147.113, and was re-run --
+    the third run in a row, from three runner addresses -- green on
+    the second attempt):
+    `app.landed_cost_goods_arrived` hashes `cc5ebea4` and
+    `app.a_landed_cost_run_follows_its_goods` `d5028850`, both
+    definers, and the two triggers `f34bbcb9`, as here. The same run
+    counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
