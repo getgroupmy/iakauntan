@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-18937
+18950
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2412,3 +2412,17 @@
 # bill taken off, it is saved; a date changed behind the save is not
 # posted, is still a draft, with nothing posted and no stock moved for
 # it; dated after its goods again, it posts).
+#
+# 18937 -> 18950, 3 December: 0929's
+# a_document_is_not_posted_to_a_closed_account.sql (13: an account an
+# unbilled goods received note names still closes; the bill raised from
+# the note carries it on; that bill is not posted, is still unposted,
+# and nothing landed in the closed account; coded to an open account it
+# posts, its fitting lands there, and the closed account is still
+# empty; an invoice is not posted while a line names a closed account;
+# nor a bill whose line names one only switched off, the first such
+# line named; nothing landed in it either; the database's owner does
+# not post it there, and coded again it posts). The whole suite counted
+# 18952 here on 3 December, two more than this floor: CI's own run on
+# 5e0cef0 that day counted 18943 against 18937, so the count moves with
+# the date, and the floor rises by this file's thirteen only.

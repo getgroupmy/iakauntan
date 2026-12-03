@@ -2275,6 +2275,12 @@ Stated plainly so nothing here is mistaken for finished:
   yet. It may now not be dated before the goods on any bill it spreads
   over arrived -- the bill's receipt, or the goods received note's it
   was raised from -- asked when it is saved and again when it posts
+- A document is not posted to a closed account, since `0929`. A goods
+  received note posted and not yet billed did not hold its line's
+  account open, and the bill raised from it carried that account on
+  and posted into it after it had closed. A sales or purchase document
+  is now not posted while a line names a closed account; the refusal
+  names the line, to be coded to an open one
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

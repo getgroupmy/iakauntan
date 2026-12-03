@@ -1370,7 +1370,8 @@ jobs:
                    supabase/tests/an_account_is_described_only_to_its_own_company.sql \
                    supabase/tests/every_account_fits_where_it_is_used.sql \
                    supabase/tests/an_account_a_landed_cost_run_names_is_not_closed.sql \
-                   supabase/tests/a_landed_cost_run_follows_its_goods.sql; do
+                   supabase/tests/a_landed_cost_run_follows_its_goods.sql \
+                   supabase/tests/a_document_is_not_posted_to_a_closed_account.sql; do
             echo "== $f"
             # Captured, NOT piped. This step runs under `bash -e` with no
             # `pipefail`, so `psql ... | grep` would hand the shell grep's

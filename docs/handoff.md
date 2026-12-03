@@ -5664,6 +5664,40 @@ page and renumbering would quietly break the reference.
     `app.a_landed_cost_run_follows_its_goods` `d5028850`, both
     definers, and the two triggers `f34bbcb9`, as here. The same run
     counted `6767 Dart tests ran (floor 6767)`.
+197. ~~A document could be posted into an account closed under it.~~
+    **Raised and answered 3 December** ("Refuse at posting"), the gap
+    `0922` recorded as not in it. A goods received note is posted when
+    the goods arrive and billed later; `0922` asks only documents not
+    yet posted, and `0923` lets a carried line keep its account. Measured
+    locally as the owner with `authenticated`: a note posted with a
+    service line on 6289, not yet billed; `retire_account(6289)`
+    answered "closed"; the bill raised from the note carried 6289 on and
+    posted RM80 into the closed account. Nothing cancels what is left
+    of a note unbilled, so asking the note at closing would hold the
+    account open for as long as nobody bills. Delivery orders are not
+    this: one is never posted, and `0922` counts it as a draft.
+    Production on 3 December: no goods received note at all. `0929`
+    adds a definer trigger, `app.a_document_is_not_posted_to_a_closed_account`,
+    on `sales_documents` and `purchase_documents`, asked when a
+    document's journal is attached (`gl_entry_id` set where it was not)
+    -- the one moment `post_sales_document_internal`,
+    `post_purchase_document_internal` and `post_goods_received_internal`
+    share. It refuses while a line names a closed account of the
+    company, naming the first such line, so it is coded to an open
+    account and posted. New
+    `a_document_is_not_posted_to_a_closed_account.sql` (13 assertions,
+    failing before the migration at "a bill is not posted while a line
+    names a closed account: it was not refused at all"); 8 / 8 mutants
+    killed and both triggers dropped in turn killed, controls
+    surviving. Whole suite 510 files / 18952 -- two more than the floor
+    of 18950 this raises it to, because the count moves with the date:
+    CI's own run on `5e0cef0` the same day counted 18943 against 18937.
+    The eight default dates green on this file, on `0922`'s and
+    `0923`'s, and on `goods_received.sql`. Locally the function hashes
+    `94a4f672`, a definer, and the two triggers together `63091862`. Not in this:
+    a line naming no account of its own, posted to its item's or the
+    default account, which `0921` keeps open while an item in use names
+    it.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
