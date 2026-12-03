@@ -5698,6 +5698,12 @@ page and renumbering would quietly break the reference.
     a line naming no account of its own, posted to its item's or the
     default account, which `0921` keeps open while an item in use names
     it.
+    **Applied, and read back** (3 December, read-only, after run
+    47108087430 on `c44be4b` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    function hashes `94a4f672`, a definer, and the two triggers
+    `63091862`, as here. The same run counted
+    `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
