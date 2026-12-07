@@ -60,6 +60,10 @@ jobs:
           echo "ANDROID_SDK_ROOT=$HOME/Library/Android/sdk" >> "$GITHUB_ENV"
           echo "$HOME/Library/Android/sdk/platform-tools" >> "$GITHUB_PATH"
           echo "$HOME/Library/Android/sdk/emulator" >> "$GITHUB_PATH"
+          # Flutter runs Gradle on Android Studio's own JDK, not JAVA_HOME,
+          # so tell Gradle where the JDK set up above is, for any toolchain
+          # this project asks for.
+          echo "GRADLE_OPTS=-Dorg.gradle.java.installations.paths=$JAVA_HOME" >> "$GITHUB_ENV"
 
       - name: Build Android
         run: flutter build apk --debug --no-pub
