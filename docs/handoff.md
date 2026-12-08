@@ -5743,6 +5743,11 @@ page and renumbering would quietly break the reference.
     `pg_cron` -- which arrived built for 16.16 and wanted the server
     raised from 16.15 to match). Locally `reverse_gl_entry` hashes
     `81787555`, a definer.
+    **Applied, and read back** (8 December, read-only, after run
+    48075024805 on `8a46a76` had applied the migrations, its three
+    deploy jobs present, green first time, Android included):
+    `reverse_gl_entry` hashes `81787555`, still a definer, as here. The
+    same run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
