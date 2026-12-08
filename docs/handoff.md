@@ -5748,6 +5748,49 @@ page and renumbering would quietly break the reference.
     deploy jobs present, green first time, Android included):
     `reverse_gl_entry` hashes `81787555`, still a definer, as here. The
     same run counted `6767 Dart tests ran (floor 6767)`.
+199. ~~A credit note gave back the price, not what was charged.~~
+    **Raised and answered 8 December** ("Carry discount and
+    dimensions"), found by comparing every function that writes document
+    lines against the columns the lines have. `credit_sales_invoice` and
+    `credit_purchase_bill` copied each line's price and not its own
+    discount, nor its project, department or matter; `transfer_document`
+    carried the project and department and not the matter. Measured
+    locally as the owner with `authenticated`: an invoice line of RM1,000
+    less 10%, RM900, credited in full -- a credit note of RM1,000,
+    posted as it is made, receivables and sales each RM100 below nothing;
+    the header discount, shared by the lines' subtotals, went back 11%
+    over with it (RM1,245.40 credited on a RM1,140 invoice); a bill line
+    of RM500 less RM50 credited RM500; the credit notes' lines in no
+    project, department or matter; an order on a matter raised into an
+    invoice without it. Production on 8 December: no discounted line and
+    no credit note. `0931` restates the three from `pg_get_functiondef`
+    with only the lines marked 0931 changed: a credit copies the line's
+    discount percentage, which the line works out again, and a fixed
+    discount by the share credited, rounded on what has been credited in
+    all so part-credits give back exactly the whole -- the test credits
+    a line of three less RM10 one at a time and gets RM10, where rounding
+    each part alone gives RM9.99 -- with the project, department and
+    matter; `transfer_document` carries the matter on both sides. Each
+    note's total is still rounded to five sen on its own, as every
+    document's is, so three part-credits of RM290 total RM289.95; the
+    test compares subtotals. New
+    `a_credit_gives_back_what_was_charged.sql` (16 assertions, failing
+    before the migration at "a whole credit is the invoice's own total
+    ...: expected 1140, got 1245.40"); 16 / 16 mutants killed by
+    assertions, a control surviving -- the two "percentage not copied"
+    mutants were first killed by a NOT NULL error, changed to nought so
+    an assertion has to catch them, and the purchase one then needed a
+    percentage line on the bill. Re-run against the restated text,
+    `0924`'s sweep (brought to the comma `0931` added after the
+    account's subquery) 5 / 5, and `0908`'s mutant on
+    `transfer_document` 1 / 1, controls surviving. Whole suite 512 files
+    / 18980; the eight default dates green on this file and on
+    `credit_note_return.sql`, `bill_credit.sql`, `transfer.sql` and
+    `0924`'s. Locally the three functions hash together to `52c68968`
+    (md5 over their definitions, ordered by name). Not in this:
+    `invoice_credit_remaining` and `bill_credit_remaining` still match a
+    credit's lines to the invoice's by item and description, not by
+    line, so two lines of the same item and description share one count.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

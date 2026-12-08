@@ -2287,6 +2287,13 @@ Stated plainly so nothing here is mistaken for finished:
   payable, and its project, department and matter kept half of the
   pair. It now swaps the foreign amounts too and copies the tax figure,
   the project, the department and the matter
+- A credit gives back what was charged, since `0931`. A credit note
+  copied a line's price and not its own discount: an invoice of RM900,
+  RM1,000 less 10%, credited in full gave back RM1,000, and receivables
+  and sales both went RM100 below nothing. It now carries the line's
+  discount -- a fixed one shared by the quantity credited so part-credits
+  give back exactly the whole -- with its project, department and
+  matter; and an order raised into an invoice or bill keeps its matter
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-18962
+18978
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2435,3 +2435,16 @@
 # matter's ledger net to nought, and nothing lands in no project; a
 # journal with none of them is reversed as before and nets). Whole suite
 # 18964 here on 8 December; the floor rises by this file's twelve only.
+#
+# 18962 -> 18978, 8 December: 0931's
+# a_credit_gives_back_what_was_charged.sql (16: the invoice is RM1,140
+# after its line and header discounts; a whole credit is its own total;
+# the percentage and the fixed discount come across; receivables and
+# the sale come back to nothing; the credit is on the line's project,
+# department and matter, and the matter's ledger and project P-1 net;
+# three part-credits give back the line's RM10 exactly and the
+# invoice's RM290 before rounding; a bill with a fixed and a percentage
+# discount is credited RM640, on its project, department and matter,
+# and three part-credits of a bill line give back its RM10 exactly; an
+# invoice from an order keeps its project and matter, and a bill from a
+# purchase order its matter). Whole suite 18980 here on 8 December.
