@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-18950
+18962
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2426,3 +2426,12 @@
 # 18952 here on 3 December, two more than this floor: CI's own run on
 # 5e0cef0 that day counted 18943 against 18937, so the count moves with
 # the date, and the floor rises by this file's thirteen only.
+#
+# 18950 -> 18962, 8 December: 0930's
+# a_reversal_reverses_all_of_a_line.sql (12: the pair nets to nought in
+# ringgit; the payable's dollars and the expense's are taken back; the
+# payable's reversal is a dollar debit; the tax figure is on the
+# reversal and nets by side; project P-1, department D-1 and the
+# matter's ledger net to nought, and nothing lands in no project; a
+# journal with none of them is reversed as before and nets). Whole suite
+# 18964 here on 8 December; the floor rises by this file's twelve only.

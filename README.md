@@ -2281,6 +2281,12 @@ Stated plainly so nothing here is mistaken for finished:
   and posted into it after it had closed. A sales or purchase document
   is now not posted while a line names a closed account; the refusal
   names the line, to be coded to an open one
+- A reversal reverses all of a line, since `0930`. `reverse_gl_entry`,
+  which every void goes through, swapped a line's ringgit and copied
+  nothing else it said: a reversed foreign bill left its dollars on the
+  payable, and its project, department and matter kept half of the
+  pair. It now swaps the foreign amounts too and copies the tax figure,
+  the project, the department and the matter
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

@@ -21,8 +21,13 @@
 # that date's period, and refuses if that period is shut. Three of the
 # mutants below are about nothing else.
 #
-# NOT A MUTANT -- A DEFECT, reported in `docs/handoff.md` and NOT fixed
-# here: the line copy names twelve columns and `gl_lines` has six more
+# Run against `0930` since 8 December, which restated the function; the
+# four mutants on the line copy and the return were brought to its text
+# (the copy's trailing comma, and `pg_get_functiondef`'s `$function$`).
+#
+# NOT A MUTANT -- A DEFECT, reported in `docs/handoff.md`, FIXED by
+# `0930` (`a_reversal_reverses_all_of_a_line.py` mutates the copy of the
+# six): the line copy named twelve columns and `gl_lines` has six more
 # that carry meaning. `fc_debit`, `fc_credit`, `tax_amount`,
 # `project_code`, `department_code` and `matter_id` are all dropped, so
 # the ringgit side of a reversal nets to zero and the foreign-currency
@@ -256,9 +261,9 @@ m("the reversal does not point back at what it reversed",
 # the original instead of cancelling it.
 m("THE LINES ARE NOT SWAPPED, so the pair doubles instead of cancelling",
   "reverse_gl_entry",
-  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id",
-  "         debit, credit, currency, exchange_rate, contact_id, item_id, tax_code_id"
-  "  -- debit and credit not swapped",
+  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id,\n",
+  "         debit, credit, currency, exchange_rate, contact_id, item_id, tax_code_id,"
+  "  -- debit and credit not swapped\n",
   "-- debit and credit not swapped")
 
 m("every reversal line is line one",
@@ -284,16 +289,16 @@ m("a line with no description of its own loses the word Reversal too",
 
 m("the reversal lines are posted in ringgit at one",
   "reverse_gl_entry",
-  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id",
-  "         credit, debit, app.base_currency(org_id), 1, contact_id, item_id, tax_code_id"
-  "  -- line currency and rate forced to base",
+  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id,\n",
+  "         credit, debit, app.base_currency(org_id), 1, contact_id, item_id, tax_code_id,"
+  "  -- line currency and rate forced to base\n",
   "-- line currency and rate forced to base")
 
 m("the reversal forgets who and what each line was for",
   "reverse_gl_entry",
-  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id",
-  "         credit, debit, currency, exchange_rate, null, null, null"
-  "  -- line dimensions dropped",
+  "         credit, debit, currency, exchange_rate, contact_id, item_id, tax_code_id,\n",
+  "         credit, debit, currency, exchange_rate, null, null, null,"
+  "  -- line dimensions dropped\n",
   "-- line dimensions dropped")
 
 # INVERTED rather than dropped: `where entry_id <> p_entry_id` copies
@@ -318,8 +323,8 @@ m("the reversal is given no lines at all",
 
 m("the caller is handed back the journal it asked to reverse",
   "reverse_gl_entry",
-  "  return v_new_id;\nend; $$;",
-  "  return p_entry_id;  -- original returned instead of the reversal\nend; $$;",
+  "  return v_new_id;\nend; $function$",
+  "  return p_entry_id;  -- original returned instead of the reversal\nend; $function$",
   "-- original returned instead of the reversal")
 
 m("CONTROL -- a comment beside the declaration",

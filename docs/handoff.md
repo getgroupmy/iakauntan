@@ -5704,6 +5704,45 @@ page and renumbering would quietly break the reference.
     function hashes `94a4f672`, a definer, and the two triggers
     `63091862`, as here. The same run counted
     `6767 Dart tests ran (floor 6767)`.
+198. ~~A reversal reversed only the ringgit.~~ **Raised and answered 8
+    December** ("Copy all six"): the 5 October finding "A REVERSAL THAT
+    DOES NOT REVERSE", which had been left waiting on the user and which
+    `0888` restated the function over without touching. `reverse_gl_entry`
+    is the one function that copies a journal's lines to reverse them,
+    and every void goes through it; its copy named twelve columns and
+    left `fc_debit`, `fc_credit`, `tax_amount`, `project_code`,
+    `department_code` and `matter_id` at their defaults. Measured again
+    locally as the owner with `authenticated` on a USD 1,000 bill at 4.20
+    with RM252 of input tax, project P-1 and department D-1: the ringgit
+    netted, and the payable still carried USD 1,060 and the expense USD
+    1,000 (`revalue_foreign_balances` reads those columns), and P-1 and
+    D-1 kept the expense (the profit and loss by dimension, the budgets
+    and the matter ledger read those). **One correction to how it was
+    put to the user:** the question said an SST return would still count
+    the un-reversed tax. It would not -- the SST return reads the
+    documents' lines, and nothing in the database reads a journal line's
+    `tax_amount`; the journal screen shows it. The answer stands: the
+    tax figure is copied so the reversal mirrors its original. Production
+    on 8 December: one reversal, of a journal that carried none of the
+    six, so nothing to backfill. `0930` restates `reverse_gl_entry` from
+    `pg_get_functiondef` with only the lines marked 0930 changed: the
+    foreign amounts swapped as the ringgit ones are, and the tax figure
+    and the three dimensions copied. New
+    `a_reversal_reverses_all_of_a_line.sql` (12 assertions, failing
+    before the migration at "the payable's dollars are taken back:
+    expected 0, got -1060.00"); 8 / 8 mutants killed, a control
+    surviving. The October sweep, `mutants/reverse_gl_entry.py`, was
+    brought to the restated text -- three mutants on the line copy
+    needed its new trailing comma, and one on the return had been stale
+    since `0888` (`$$` where `pg_get_functiondef` writes `$function$`) --
+    and re-run against `reversal.sql` alone: 33 / 33 killed, the control
+    surviving, where in October that file killed 13. Whole suite 511
+    files / 18964; the eight default dates green on this file and on
+    `reversal.sql`, `fx_shapes.sql` and `void_an_invoice.sql` (in a fresh
+    container that needed `libfaketime` installed first, and
+    `pg_cron` -- which arrived built for 16.16 and wanted the server
+    raised from 16.15 to match). Locally `reverse_gl_entry` hashes
+    `81787555`, a definer.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
