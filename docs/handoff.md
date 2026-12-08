@@ -5791,6 +5791,14 @@ page and renumbering would quietly break the reference.
     `invoice_credit_remaining` and `bill_credit_remaining` still match a
     credit's lines to the invoice's by item and description, not by
     line, so two lines of the same item and description share one count.
+    **Applied, and read back** (8 December, read-only, after run
+    48103348780 on `da9f93e` had applied the migrations, its three
+    deploy jobs present; its Android build failed when `sdkmanager`
+    read a corrupt NDK download -- "Error reading Zip content from a
+    SeekableByteChannel" on a hosted runner, nothing to do with SQL --
+    and was re-run): the three functions hash together to `52c68968`,
+    all definers, as here. The same run counted
+    `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
