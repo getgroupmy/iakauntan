@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-18978
+19001
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2448,3 +2448,15 @@
 # and three part-credits of a bill line give back its RM10 exactly; an
 # invoice from an order keeps its project and matter, and a bill from a
 # purchase order its matter). Whole suite 18980 here on 8 December.
+#
+# 18978 -> 19001, 10 December: 0932's
+# a_credit_names_the_line_it_credits.sql (23: a note names the line it
+# credits; of two lines alike, the RM500 one credited leaves the RM100
+# one all there, which is then credited, the whole RM600 back and
+# nothing left; a posted note's link does not move; a note allocated to
+# its invoice moves on from posted and still counts, so what is left is
+# one, not two, and no more comes back than the invoice was; a bill the
+# same, its note settled in full still counting; a note naming no line
+# is counted by item and description; the link names only a line of the
+# invoice or bill the note credits, not another's, not from an invoice's
+# or a bill's own line, nor a debit note's). Whole suite 19003 here.

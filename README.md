@@ -2294,6 +2294,12 @@ Stated plainly so nothing here is mistaken for finished:
   discount -- a fixed one shared by the quantity credited so part-credits
   give back exactly the whole -- with its project, department and
   matter; and an order raised into an invoice or bill keeps its matter
+- A credit names the line it credits, since `0932`. What was left to
+  credit was counted by item and description, and only from notes still
+  `posted`: of two lines alike, crediting one refused the other, and a
+  note allocated to its invoice stopped counting, so the same line could
+  be credited twice. Each credit line now names the line it credits, and
+  a note counts once it has reached the ledger, allocated or not
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

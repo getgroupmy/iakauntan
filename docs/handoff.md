@@ -5796,9 +5796,53 @@ page and renumbering would quietly break the reference.
     deploy jobs present; its Android build failed when `sdkmanager`
     read a corrupt NDK download -- "Error reading Zip content from a
     SeekableByteChannel" on a hosted runner, nothing to do with SQL --
-    and was re-run): the three functions hash together to `52c68968`,
+    and was re-run, green on the second attempt): the three functions
+    hash together to `52c68968`,
     all definers, as here. The same run counted
     `6767 Dart tests ran (floor 6767)`.
+200. ~~What was left to credit was counted by item, and only from notes
+    still posted.~~ **Raised and answered 10 December** ("Link each
+    credit to its line", then "Count every posted state", found while
+    building it), the gap `0931` recorded as not in it.
+    `invoice_credit_remaining` and `bill_credit_remaining` counted a
+    note's lines against the invoice's by item and description, and only
+    notes whose status was `posted`. Measured locally as the owner with
+    `authenticated`: two lines alike, RM100 and RM500 -- the RM500
+    credited, the RM100 refused ("Only 0.0000 ... left uncredited"),
+    and RM500 of RM600 all that could ever come back; and two at RM100,
+    one credited and its note allocated to the invoice, which moves it
+    to `completed` -- after which two were still to credit, and RM300
+    came back on an invoice of RM200. `source_line_id` could not carry
+    the link: `app.refresh_sales_progress` counts every line naming
+    another there as that line taken forward, so a credit would have
+    marked the invoice fulfilled. Production on 10 December: no credit
+    note. `0932` adds `credits_line_id` to both line tables -- tenant
+    keyed, and for every writer naming only a line of the invoice or
+    bill the note credits (`app.a_credit_names_a_line_of_what_it_credits`,
+    a definer; a debit note tied to the invoice is refused too, since
+    nothing ties `original_invoice_id` to credit notes) -- has the two
+    crediting functions write it, and has the two counting functions
+    count a note once it has reached the ledger (posted, part-allocated
+    or allocated in full, and not removed) and a linked line against
+    its line, a line naming none still by item and description. The
+    whole suite's first run refused the column in
+    `posted_document_is_frozen.sql`, which makes every line column be
+    frozen once posted or named as moving: it is frozen --
+    `app.refuse_posted_document_change` restated with it on the list,
+    and the test asserts a posted note's link refused, which the list
+    alone would not have shown. New
+    `a_credit_names_the_line_it_credits.sql` (23 assertions, failing
+    before the migration -- at first for want of the column); 14 / 14
+    mutants killed, a control surviving -- two on the guard's "only a
+    credit note" survived until a debit note tied to the invoice was put
+    to it, and its refusal then named the invoice it did not credit,
+    fixed. Re-run against the restated text: `0931`'s credit mutants
+    14 / 14 (its two on `transfer_document`, which this does not
+    restate, left out) and `0924`'s 5 / 5, controls surviving. Whole
+    suite 513 files / 19003; the eight default dates green on this
+    file, `posted_document_is_frozen.sql`, `credit_note_return.sql`,
+    `bill_credit.sql` and `0931`'s. Locally the six functions hash
+    together to `65e5abba` and the two triggers `14559240`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
