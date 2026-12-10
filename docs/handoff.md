@@ -5849,6 +5849,34 @@ page and renumbering would quietly break the reference.
     functions hash `65e5abba` and the two triggers `14559240`, the
     guard a definer, both columns and both tenant keys present, as
     here. The same run counted `6767 Dart tests ran (floor 6767)`.
+201. ~~A schedule's document kept its ties to an order.~~ **Raised and
+    answered 10 December** ("Schedule stands alone"), found by reading
+    what a schedule copies. `app.snapshot_document` keeps every column of
+    a line but a fixed few -- so a column added later is not dropped --
+    and so kept `source_line_id`, `forecast_line_id`, `credits_line_id`
+    and the purchase progress counts; `app.raise_recurring_document` put
+    them back on every document it raised. Measured locally as the owner
+    with `authenticated`: an order of twelve months, the first invoiced
+    from it, a monthly schedule made from that invoice -- its first raise
+    named the order's line as its source and the order read two of
+    twelve invoiced, climbing with every month past its quantity.
+    Production on 10 December: no schedule at all. `0933` restates both
+    from `pg_get_functiondef` with only the lines marked 0933 added: the
+    snapshot leaves the three ties and `quantity_billed` and
+    `quantity_received` out, and each raise clears them for a schedule
+    snapshotted earlier. The clearing is not only a belt: with the
+    counts left out of the snapshot, `jsonb_populate_record` gives a
+    missing key NULL and not the column's default, so a bill's raise
+    without the raise's own `0` fails on the NOT NULL -- one of the four
+    mutants was killed exactly that way. New
+    `a_schedules_document_stands_alone.sql` (14 assertions, failing
+    before the migration at "its snapshot keeps no tie to the order's
+    line: expected 0, got 1"); 4 / 4 mutants killed, a control
+    surviving; neither function had a sweep before. Whole suite 514
+    files / 19017; the eight default dates green on this file,
+    `transfer.sql`, `recurring_documents.sql` and
+    `recurring_template_carries_the_document.sql`. Locally the two
+    functions hash together to `3db516bc`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

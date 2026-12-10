@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19001
+19015
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2460,3 +2460,12 @@
 # is counted by item and description; the link names only a line of the
 # invoice or bill the note credits, not another's, not from an invoice's
 # or a bill's own line, nor a debit note's). Whole suite 19003 here.
+#
+# 19001 -> 19015, 10 December: 0933's
+# a_schedules_document_stands_alone.sql (14: the order reads one of
+# twelve; a schedule's snapshot keeps no tie and keeps the rest of the
+# line; it raises its invoice, naming no order line, and the order still
+# reads one; a bill's snapshot the same, its bill raised naming no
+# purchase order line, the order still one billed; a schedule
+# snapshotted earlier, still carrying the tie, raises without it, sales
+# and purchase). Whole suite 19017 here on 10 December.

@@ -2300,6 +2300,11 @@ Stated plainly so nothing here is mistaken for finished:
   note allocated to its invoice stopped counting, so the same line could
   be credited twice. Each credit line now names the line it credits, and
   a note counts once it has reached the ledger, allocated or not
+- A schedule's document stands alone, since `0933`. A schedule is a
+  snapshot of an invoice or a bill, and it kept the line's tie to the
+  order it was raised from: every month it ran counted against that
+  order, past the order's own quantity. The snapshot now leaves out what
+  ties a line to another document, and each raise clears it
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
