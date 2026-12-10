@@ -5843,6 +5843,12 @@ page and renumbering would quietly break the reference.
     file, `posted_document_is_frozen.sql`, `credit_note_return.sql`,
     `bill_credit.sql` and `0931`'s. Locally the six functions hash
     together to `65e5abba` and the two triggers `14559240`.
+    **Applied, and read back** (10 December, read-only, after run
+    48575392860 on `24f42fd` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the six
+    functions hash `65e5abba` and the two triggers `14559240`, the
+    guard a definer, both columns and both tenant keys present, as
+    here. The same run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
