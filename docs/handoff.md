@@ -5877,6 +5877,11 @@ page and renumbering would quietly break the reference.
     `transfer.sql`, `recurring_documents.sql` and
     `recurring_template_carries_the_document.sql`. Locally the two
     functions hash together to `3db516bc`.
+    **Applied, and read back** (10 December, read-only, after run
+    48614775185 on `48a2e8a` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the two
+    functions hash `3db516bc`, both definers, as here. The same run
+    counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
