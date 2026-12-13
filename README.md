@@ -2314,6 +2314,12 @@ Stated plainly so nothing here is mistaken for finished:
   average cost is already ringgit, and a sale in another currency
   multiplied it by the sale's exchange rate again: a dollar sale at
   4.5 cost four and a half times what left the shelf
+- A void puts the goods back, since `0936`. Voiding an invoice reversed
+  its journal, putting the goods' cost back on the stock account, and
+  left the goods off the shelf; a bundle's parts kept their cost in cost
+  of sales as well. Each movement the document made is now undone at the
+  cost it went out at, on the day of the reversal, a batch back to the
+  batch it came from
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

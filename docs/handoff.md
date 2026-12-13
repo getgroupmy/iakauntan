@@ -5943,6 +5943,43 @@ page and renumbering would quietly break the reference.
     green on this file, `credit_note_return.sql`,
     `invoice_moves_its_own_stock.sql` and `multi_uom_documents.sql`.
     Locally the function hashes `38bcdf5e`.
+204. ~~A void left the goods off the shelf.~~ **Raised and answered 13
+    December** ("Void puts stock back"), found by asking what a void
+    does besides its journal. `void_sales_document` reversed the
+    document's journal -- putting the goods' cost back on 1310 -- and
+    left the movement it made, so the shelf said the goods had gone and
+    1310 said they had not; a bundle's parts are costed in a journal of
+    their own (`app.move_document_bundles`), which the reversal never
+    reached. Measured locally as the owner with `authenticated`: ten
+    bought at RM25, three sold, the invoice voided -- 1310 back at
+    RM250, the shelf at seven and RM175. Production on 13 December: 41
+    movements made by sales documents over 23 tracked items, and no
+    sales document voided. `0936` restates the function from what
+    `0934` left, with only the lines marked 0936 added: every other
+    journal the document's movements were posted under is reversed too,
+    and each movement it made is undone by its opposite -- same
+    quantity, same unit cost, dated with the reversal and tied to it, on
+    the same line, so a named batch comes back to itself. A bundle's
+    batch part was picked for it on the way out and nothing named it on
+    the way back, so the void would have been refused; `0936` also
+    restates `app.materialise_movement_lots` with only the lines marked
+    0936 changed, sending a bundle's part back to the batches its sale
+    took, as the POS arm already did for an ingredient. A credit note's
+    bundle parts still find nothing and fall through, as before. A
+    second void is refused by `reverse_gl_entry` before any of this.
+    New `a_void_puts_the_goods_back.sql` (30 assertions, failing before
+    the migration at "voided, the three are back on the shelf: expected
+    10, got 7"); 15 / 15 mutants killed, a control surviving. The POS
+    arm, widened, is still held by its own tests (two mutants, killed by
+    `credit_note_return.sql` and the POS files); and the earlier sweeps
+    of `void_sales_document` -- 0934's, 0770's ten, 0803's six, 0888's
+    two and the two superseded ones on the current lines -- all killed
+    on 0936's text. Whole suite 517 files / 19079; the eight default
+    dates green on this file, `void_an_invoice.sql`,
+    `a_credited_invoice_is_not_voided_as_well.sql`, `item_bundles.sql`
+    and `credit_note_return.sql`. Locally the two functions hash
+    `c9d002b6` together.
+    Not here: a void's deferred revenue, task #7.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

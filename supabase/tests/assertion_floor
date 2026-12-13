@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19047
+19077
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2494,3 +2494,21 @@
 # agreeing; two sold in ringgit cost RM50 as before; and at the end 1310
 # and the shelf agree at RM270, to the sen).
 # Whole suite 19049 here on 13 December.
+#
+# 19047 -> 19077, 13 December: 0936's a_void_puts_the_goods_back.sql
+# (30: 1310 holds what the shelf does to begin; three sold five days ago
+# and voided today come back, 1310 and the shelf agreeing, in one
+# movement -- a return of three at RM25, dated today with the reversal
+# and tied to it, on the same line; two sold at RM25 before ten bought
+# at RM31 come back at RM25, twenty on the shelf at RM560, 1310
+# agreeing; two sets take two mugs and two tins from the batch expiring
+# first, and voided, the mugs and tins come back to that batch and not
+# the other, as two movements assembled in, the parts' own journal
+# reversed with the invoice's and 1310 agreeing; four from a named
+# batch come back to it; a credit note voided takes out again the one it
+# put back, as a delivery, 1310 agreeing, and its invoice voided after
+# brings all twenty back; an invoice dated ahead has its goods back on
+# its own day; a service moved nothing and the void moves nothing; a
+# second void is refused; and at the end 1310 and the shelf agree and
+# the cost of sales is nothing).
+# Whole suite 19079 here on 13 December.
