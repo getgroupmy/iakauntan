@@ -26,8 +26,10 @@
 #   0940 (`a_sale_paid_for_is_still_a_sale.py`) counts partial and
 #   completed as well as posted. "A draft is commissioned" below
 #   targets the line it rewrote; its successor is there. The quotation
-#   mutant was re-run on 0940's text and is still equivalent, for the
-#   reason below: no writer moves an unposted document past posted.
+#   mutant was re-run on 0940's text and survives; it is equivalent
+#   only from 0942 on, which stops `record_settlement` and the other
+#   doors beneath the public allocator moving an unposted document
+#   past posted (handoff item 208's correction).
 #
 #   EQUIVALENT by the writer, now: "a quotation is counted as a
 #   document". `post_sales_document_internal` posts four types --

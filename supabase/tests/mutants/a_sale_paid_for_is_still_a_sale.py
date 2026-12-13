@@ -11,7 +11,10 @@
 # 19 that still apply killed by `salespeople.sql`; its "a draft is
 # commissioned" targets the line 0940 rewrote, and "a draft is
 # counted" below is its successor. "A quotation is counted as a
-# document" survives, and is still EQUIVALENT by the writers: an order
+# document" survives. It was written down here as EQUIVALENT by the
+# writers -- wrongly, until 0942: `record_settlement` set money against
+# an order and moved it to completed (handoff item 208's correction).
+# The reasoning that follows holds from 0942 on: an order
 # or a quotation never posts, and nothing moves an unposted document
 # to partial or completed -- a receipt set against an approved sales
 # order is refused, "SO-1 is not posted yet" (checked 13 December).

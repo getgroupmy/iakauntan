@@ -6137,6 +6137,20 @@ page and renumbering would quietly break the reference.
     not come down -- measured in this file's fixture: RM100 credited
     off a RM300 invoice at 5%, her commission still RM15, the RM100 in
     "Not attributed".
+    **Correction, the same day:** the quotation mutant is NOT equivalent
+    yet. `record_settlement` -- like `record_group_payment` and
+    `settle_from_client_account`, it calls the allocator beneath the one
+    that refuses -- sets a receipt against an approved sales order and
+    moves it to completed; it does the same to a draft and to a void
+    invoice. Measured locally on 13 December; production's 89
+    allocations are all on posted invoices and bills. Answered "guard
+    every writer" (item 210, `0942`); the mutant is equivalent from
+    `0942` on, not before.
+    **Applied, and read back** (13 December, read-only, after run
+    49126097934 on `647daa8` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the report
+    hashes `0f91e109`, a definer, counting every posted state, as here.
+    The same run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
