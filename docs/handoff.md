@@ -6173,6 +6173,12 @@ page and renumbering would quietly break the reference.
     `credit_note_return.sql`, `a_credit_gives_back_what_was_charged.sql`
     and `a_credit_names_the_line_it_credits.sql`. Locally the function
     hashes `eb81adfc`.
+    **Applied, and read back** (13 December, read-only, after run
+    49132059630 on `df9f350` had applied the migrations, its three
+    deploy jobs present; Android failed on Maven Central's "429 Too
+    Many Requests" and was re-run): the function hashes `eb81adfc`, a
+    definer carrying the salesperson, as here. The same run counted
+    `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
