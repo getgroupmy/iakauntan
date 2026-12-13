@@ -5912,6 +5912,11 @@ page and renumbering would quietly break the reference.
     the eight default dates green on this file and
     `void_an_invoice.sql`. Locally the function hashes `382d80a0`;
     production before it, `159503f5`.
+    **Applied, and read back** (13 December, read-only, after run
+    49099965817 on `23f31ee` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    function hashes `382d80a0`, a definer with the guard, as here.
+    The same run counted `6767 Dart tests ran (floor 6767)`.
 203. ~~A sale in another currency cost its rate times over.~~ **Raised
     and answered 13 December** ("Cost in ringgit, as bought"), found
     while reading what a void does to stock. `app.post_sales_document_internal`
