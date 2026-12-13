@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19015
+19033
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2469,3 +2469,16 @@
 # purchase order line, the order still one billed; a schedule
 # snapshotted earlier, still carrying the tie, raises without it, sales
 # and purchase). Whole suite 19017 here on 10 December.
+#
+# 19015 -> 19033, 13 December: 0934's
+# a_credited_invoice_is_not_voided_as_well.sql (18: an invoice credited
+# in full is not voided, the note named, the invoice still posted and
+# nothing reversed, the sale taken back once; the note voided first, the
+# invoice voids, still taken back once; a part credit of RM40 holds the
+# void; a note set wholly against another invoice is completed, the
+# invoice has nothing against it, and the void is held by the note; one
+# set partly against another is partial and holds it too; one set
+# against its own invoice is refused as money, as it was; an invoice no
+# note credits voids, its sale taken back by the void alone; a note
+# marked deleted some other way, its journal standing, still holds it).
+# Whole suite 19035 here on 13 December.

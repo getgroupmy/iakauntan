@@ -5882,6 +5882,36 @@ page and renumbering would quietly break the reference.
     deploy jobs present, green first time, Android included): the two
     functions hash `3db516bc`, both definers, as here. The same run
     counted `6767 Dart tests ran (floor 6767)`.
+202. ~~A credited invoice could be voided as well.~~ **Raised and
+    answered 13 December** ("Refuse the void"), found by asking what
+    voids an invoice a note has already taken back. `void_sales_document`
+    refused an invoice with payments applied -- a credit note ALLOCATED
+    to it counts as one -- and nothing else. Measured locally as the
+    owner with `authenticated`: an invoice of RM100 credited in full,
+    the note not yet set against anything, and the invoice then voided.
+    Both went through: the invoice void, the note still posted with
+    RM100 open, and receivables and revenue each RM100 below where they
+    belong -- the sale taken back twice. Bills have no void. Production
+    on 13 December: no credit note at all, so nothing voided while
+    credited. `0934` restates the function from `pg_get_functiondef`
+    with only the lines marked 0934 added: an invoice a credit note
+    credits -- posted, partial or completed, allocated to it, to
+    another invoice or to nothing -- is refused with 23514, naming the
+    note. Not asked of `deleted_at`: no door discards a note past
+    draft, and one marked so as the database's owner still has its
+    journal standing. New `a_credited_invoice_is_not_voided_as_well.sql`
+    (18 assertions, failing before the migration at "an invoice a
+    credit note credits is not voided as well, and the note is named:
+    it was not refused at all"); 8 / 8 mutants killed, a control
+    surviving. The earlier sweeps of the function re-run on 0934's
+    text: 0770's ten that still apply, 0803's six and 0888's two, all
+    killed; 0770's two whose lines 0803 and 0888 rewrote, run on the
+    current lines, killed by `void_an_invoice.sql`. Not here: a debit
+    note naming the invoice -- no door writes one, and whether it should
+    hold the void is its own question. Whole suite 515 files / 19035;
+    the eight default dates green on this file and
+    `void_an_invoice.sql`. Locally the function hashes `382d80a0`;
+    production before it, `159503f5`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

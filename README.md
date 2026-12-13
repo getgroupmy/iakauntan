@@ -2305,6 +2305,11 @@ Stated plainly so nothing here is mistaken for finished:
   order it was raised from: every month it ran counted against that
   order, past the order's own quantity. The snapshot now leaves out what
   ties a line to another document, and each raise clears it
+- A credited invoice is not voided as well, since `0934`. A credit note
+  takes a sale back, and voiding the invoice it credits took the sale
+  back a second time, leaving the note open to be paid out. Voiding
+  such an invoice is refused, naming the note: void the note first, or
+  leave the invoice credited, which already undoes it
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
