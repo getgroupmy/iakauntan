@@ -2310,6 +2310,10 @@ Stated plainly so nothing here is mistaken for finished:
   back a second time, leaving the note open to be paid out. Voiding
   such an invoice is refused, naming the note: void the note first, or
   leave the invoice credited, which already undoes it
+- Cost of sales is in ringgit, as bought, since `0935`. A stock item's
+  average cost is already ringgit, and a sale in another currency
+  multiplied it by the sale's exchange rate again: a dollar sale at
+  4.5 cost four and a half times what left the shelf
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

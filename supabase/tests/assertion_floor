@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19033
+19047
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2482,3 +2482,15 @@
 # note credits voids, its sale taken back by the void alone; a note
 # marked deleted some other way, its journal standing, still holds it).
 # Whole suite 19035 here on 13 December.
+#
+# 19033 -> 19047, 13 December: 0935's
+# cost_of_sales_is_in_ringgit_as_bought.sql (14: an item bought in
+# dollars is held at its ringgit; 1310 holds what the shelf does; three
+# sold in dollars at 4.5 cost the RM75 that came off the shelf, 1310 at
+# RM335 and the shelf the same, the revenue still the sale at its own
+# rate; a note in dollars at the invoice's rate takes RM25 off cost of
+# sales and puts it back on 1310 as on the shelf; one bought in dollars
+# and sold in Singapore dollars costs its RM40, 1310 and the shelf
+# agreeing; two sold in ringgit cost RM50 as before; and at the end 1310
+# and the shelf agree at RM270, to the sen).
+# Whole suite 19049 here on 13 December.

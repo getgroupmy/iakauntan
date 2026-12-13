@@ -5912,6 +5912,32 @@ page and renumbering would quietly break the reference.
     the eight default dates green on this file and
     `void_an_invoice.sql`. Locally the function hashes `382d80a0`;
     production before it, `159503f5`.
+203. ~~A sale in another currency cost its rate times over.~~ **Raised
+    and answered 13 December** ("Cost in ringgit, as bought"), found
+    while reading what a void does to stock. `app.post_sales_document_internal`
+    took cost of sales as quantity times `average_cost` times the
+    invoice's exchange rate, since `0013`; `average_cost` is already
+    ringgit, a bill turning its foreign price into ringgit at its own
+    rate. Measured locally as the owner with `authenticated`: ten bought
+    at RM25, three sold on a USD invoice at 4.5 -- the shelf gave up
+    RM75 and held RM175, the journal took RM337.50 to 5200 and left 1310
+    at -RM87.50. A credit note in USD the same the other way.
+    Production on 13 December: no sale in anything but ringgit. `0935`
+    restates the function from `pg_get_functiondef` with only the lines
+    marked 0935 changed: the rate comes off the cost of sales. No other
+    function does the sum; the purchase posters convert once, rightly.
+    New `cost_of_sales_is_in_ringgit_as_bought.sql` (14 assertions,
+    failing before the migration at "three of A sold in dollars at 4.5
+    cost RM75, what came off the shelf: expected 75, got 337.50"); 3 / 3
+    mutants killed, a control surviving. The earlier sweeps of the
+    function re-run on 0935's text: `post_sales_document.py`'s eight
+    over its four killing files and this one, `invoice_moves_its_own_stock.py`'s
+    two, `note_after_what_it_adjusts.py`'s (its EQUIVALENT surviving as
+    recorded), and the carton line's own (`multi_uom_documents.sql`),
+    all killed. Whole suite 516 files / 19049; the eight default dates
+    green on this file, `credit_note_return.sql`,
+    `invoice_moves_its_own_stock.sql` and `multi_uom_documents.sql`.
+    Locally the function hashes `38bcdf5e`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
