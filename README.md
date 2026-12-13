@@ -2330,6 +2330,12 @@ Stated plainly so nothing here is mistaken for finished:
   its share of the months to come; voiding the note left that
   standing. Each cancellation is now written down note by note and
   month by month, and a voided note gives back exactly its own share
+- A credit note cancels the months of the line it credits, since
+  `0939`. A note's share of the months to come was its share of the
+  whole invoice, taken of what was left of each month: a second note
+  took too little, and a note crediting goods cancelled the service
+  beside them. Each line's months now go by that line's share, of the
+  month as it was
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

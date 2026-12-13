@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19118
+19127
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2542,3 +2542,15 @@
 # the receivable at nothing; a member reads the rows and cannot write
 # or undo one).
 # Whole suite 19120 here on 13 December.
+#
+# 19118 -> 19127, 13 December: 0939's
+# a_credit_note_cancels_the_months_of_the_line_it_credits.sql (9: a
+# quarter of a line credited cancels a quarter of each month, and
+# another quarter a quarter more of each month as it was -- half, to the
+# sen, RM600 of the year within a sen a month; a note crediting goods
+# cancels none of the service beside them, and half the service
+# credited half of each of its months; RM600 credited naming no line
+# cancels half of each month; credited whole, every month whole; three
+# quarters on top of a half cancels what is left and no more, the
+# second note taking the half that was left).
+# Whole suite 19129 here on 13 December.

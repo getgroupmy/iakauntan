@@ -6070,6 +6070,29 @@ page and renumbering would quietly break the reference.
     high later; and a note crediting only the RM1000 goods line of an
     invoice that also defers RM1200 of service cancelled RM545.46 of the
     service's months. Totals over the life come right; the months do not.
+207. ~~A credit note cancelled the wrong months.~~ **Raised and
+    answered 13 December** ("By the line it credits"), measured while
+    building item 206 (its "Not here"). `app.cancel_revenue_schedule`
+    took a note's share as its subtotal over the whole invoice's, and
+    applied it to what was LEFT of each month: two quarter-credits left
+    each month about 43% cancelled and revenue at -RM75; a note
+    crediting only the RM1000 goods line cancelled RM545.46 of the
+    service beside it. Production on 13 December: no schedule and no
+    credit note. `0939` restates the function from what `0938` left,
+    with only the lines marked 0939 changed: since `0932` a credit line
+    names the line it credits, and a month is cancelled by the share the
+    note credits of ITS line, of the month's own amount, never more than
+    is left; only what a note credits naming no line is shared across
+    the whole document, as before. New
+    `a_credit_note_cancels_the_months_of_the_line_it_credits.sql` (9
+    assertions, failing before the migration at "and another quarter, a
+    quarter more of each month as it was -- half, to the sen"); 5 / 5
+    mutants killed, a control surviving; 0938's mutant on the function
+    killed on 0939's text. Whole suite 520 files / 19129; the eight
+    default dates green on this file,
+    `a_voided_credit_note_gives_back_the_months_it_cancelled.sql`,
+    `revenue_recognition.sql` and `credit_note_return.sql`. Locally the
+    function hashes `3f821c98`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
