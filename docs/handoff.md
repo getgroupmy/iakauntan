@@ -6070,6 +6070,14 @@ page and renumbering would quietly break the reference.
     high later; and a note crediting only the RM1000 goods line of an
     invoice that also defers RM1200 of service cancelled RM545.46 of the
     service's months. Totals over the life come right; the months do not.
+    **Applied, and read back** (13 December, read-only, after run
+    49119234878 on `9f53d5b` had applied the migrations, its three
+    deploy jobs present; Android failed on `setup-java`'s rate limit
+    and was re-run): the two functions hash `95d935d6` together, both
+    definers; the table has row-level security on, its two policies,
+    the three feed triggers and `authenticated` holding SELECT only;
+    the backfill found nothing to write. The same run counted
+    `6767 Dart tests ran (floor 6767)`.
 207. ~~A credit note cancelled the wrong months.~~ **Raised and
     answered 13 December** ("By the line it credits"), measured while
     building item 206 (its "Not here"). `app.cancel_revenue_schedule`
