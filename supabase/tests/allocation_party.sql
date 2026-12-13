@@ -21,6 +21,12 @@ begin;
 
 \i supabase/tests/_helpers.sql
 
+-- Since 0942 money is set only against a document that has reached the
+-- ledger. This file makes its documents 'posted' directly, without a
+-- journal -- which no door can do, and which nothing it asserts reads --
+-- so it steps round that rule as the database's owner. It rolls back.
+alter table public.payment_allocations disable trigger money_is_set_against_what_is_owed;
+
 create or replace function pg_temp.ap_org(p_name text)
 returns uuid language plpgsql as $$
 declare v_org uuid := pg_temp.test_org(p_name);

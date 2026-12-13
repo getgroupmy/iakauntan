@@ -2343,6 +2343,11 @@ Stated plainly so nothing here is mistaken for finished:
 - A credit note carries its invoice's salesperson, since `0941`. A
   return was credited to nobody, and the salesperson kept the
   commission on what was given back
+- Money is set only against what is owed, since `0942`. Recording a
+  receipt or payment could set it against a void invoice -- which
+  went back to completed -- a draft, a sales order, a draft bill or
+  a purchase order. Every writer is now refused that, on the
+  allocation itself
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

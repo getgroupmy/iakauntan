@@ -456,11 +456,14 @@ begin
        v_org, date '2026-03-31') a where a.document_id = v_rn), -300);
 
   -- MUTANT: an allocation against a refund note taken as settling it.
-  -- Nothing writes such a row today and the arithmetic must not depend
-  -- on that staying true, so one is written here by hand.
+  -- Nothing writes such a row -- since 0942 nothing can, a refund note
+  -- not being owed -- and the arithmetic must not depend on that
+  -- staying true, so one is written here by hand, round the rule.
+  alter table public.payment_allocations disable trigger money_is_set_against_what_is_owed;
   insert into public.payment_allocations
     (org_id, credit_note_id, invoice_id, amount)
   values (v_org, v_cn, v_rn, 100);
+  alter table public.payment_allocations enable trigger money_is_set_against_what_is_owed;
   perform pg_temp.check_eq('and stands at its full value regardless',
     (select a.outstanding from public.report_ar_aging(
        v_org, date '2026-03-31') a where a.document_id = v_rn), -300);

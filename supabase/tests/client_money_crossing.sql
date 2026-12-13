@@ -25,6 +25,12 @@ begin;
 
 \i supabase/tests/_helpers.sql
 
+-- Since 0942 money is set only against a document that has reached the
+-- ledger. This file makes its documents 'posted' directly, without a
+-- journal -- which no door can do, and which nothing it asserts reads --
+-- so it steps round that rule as the database's owner. It rolls back.
+alter table public.payment_allocations disable trigger money_is_set_against_what_is_owed;
+
 -- A firm, a client account, an office account, and a matter holding
 -- ten thousand ringgit against a five thousand ringgit bill.
 create or replace function pg_temp.firm()

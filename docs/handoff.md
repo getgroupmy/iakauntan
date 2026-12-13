@@ -6179,6 +6179,40 @@ page and renumbering would quietly break the reference.
     Many Requests" and was re-run): the function hashes `eb81adfc`, a
     definer carrying the salesperson, as here. The same run counted
     `6767 Dart tests ran (floor 6767)`.
+210. ~~Money could be set against a void, a draft or an order.~~
+    **Raised and answered 13 December** ("Guard every writer"), found
+    checking the claim in item 208 that nothing moves an unposted
+    document past posted. `allocate_with_discount` refuses a void and an
+    unposted document; `record_settlement` -- the app's "record a
+    receipt / payment" -- `record_group_payment` and
+    `settle_from_client_account` call the allocator beneath it, which
+    asks neither, and `app.apply_allocation` moves whatever it is given.
+    Measured locally as the owner with `authenticated`, through
+    `record_settlement`: a receipt against a voided invoice turned it
+    from void to completed, RM1000 paid, receivables at -RM2000; a draft
+    invoice and an approved sales order went to completed; a draft bill
+    and a purchase order the same. Production on 13 December: 89
+    allocations, every one against a posted invoice or bill. `0942`
+    adds `app.money_is_set_against_what_is_owed`, BEFORE INSERT OR
+    UPDATE on `payment_allocations`: the document settled must be one
+    that is owed -- an invoice or debit note; a bill or purchase debit
+    note -- posted, not void, not deleted; looked up in the allocation's
+    own company, an update asked only when it changes the document. New
+    `money_is_set_only_against_what_is_owed.sql` (15 assertions, failing
+    before the migration at "a receipt is not set against a void
+    invoice: it was not refused at all"); 10 / 10 mutants killed, a
+    control surviving; a void bill is not asked of, no door voiding a
+    bill. The suite found six files whose fixtures make documents
+    'posted' directly, without a journal -- which no door does, imports
+    included (`import_open_invoices` gives each its opening journal) --
+    and set money against them: `sst_shapes.sql`,
+    `client_money_crossing.sql`, `service_tax_on_payment.sql`,
+    `allocation_party.sql` and `post_dated_cheques.sql` now step round
+    the rule as the database's owner, saying why, and `aging_shapes.sql`
+    only around its hand-written allocation against a refund note.
+    Whole suite 523 files / 19159; the eight default dates green on
+    this file and the six. Locally the function hashes `23def974`. With
+    it, item 208's quotation mutant is equivalent at last.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

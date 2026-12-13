@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19142
+19157
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2573,3 +2573,14 @@
 # unattributed, RM200 sold and RM50 back; and the report foots to the
 # revenue on the ledger).
 # Whole suite 19144 here on 13 December.
+#
+# 19142 -> 19157, 13 December: 0942's
+# money_is_set_only_against_what_is_owed.sql (15: through
+# record_settlement a posted invoice, a posted debit note and a posted
+# bill take money; a void invoice does not and stays void, a draft does
+# not and stays a draft, nor a sales order, nor an invoice marked
+# deleted, nor a draft bill, a purchase order or a bill marked deleted,
+# and none of the refused left a receipt or payment behind; and as any
+# writer an allocation is not moved on to a void invoice, while one that
+# keeps its document is not asked again).
+# Whole suite 19159 here on 13 December.
