@@ -2340,6 +2340,9 @@ Stated plainly so nothing here is mistaken for finished:
   by salesperson counted an invoice only until it was paid; paid in
   part or in full, it left the report. Every state a document reaches
   the ledger in is counted now
+- A credit note carries its invoice's salesperson, since `0941`. A
+  return was credited to nobody, and the salesperson kept the
+  commission on what was given back
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

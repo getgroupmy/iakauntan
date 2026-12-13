@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19134
+19142
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2563,3 +2563,13 @@
 # invoice is hers; the note set against its invoice is still credited;
 # and the report foots to the revenue on the ledger).
 # Whole suite 19136 here on 13 December.
+#
+# 19134 -> 19142, 13 December: 0941's
+# a_credit_note_carries_its_invoices_salesperson.sql (8: the note names
+# the salesperson who made the sale, so the return comes off her sales,
+# RM200 net, and her commission, RM10 not RM15; one since made inactive
+# is still named, his sale given back whole netting to nothing; a sale
+# nobody made has a note nobody made, and only that is left
+# unattributed, RM200 sold and RM50 back; and the report foots to the
+# revenue on the ledger).
+# Whole suite 19144 here on 13 December.

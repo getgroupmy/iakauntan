@@ -6151,6 +6151,28 @@ page and renumbering would quietly break the reference.
     deploy jobs present, green first time, Android included): the report
     hashes `0f91e109`, a definer, counting every posted state, as here.
     The same run counted `6767 Dart tests ran (floor 6767)`.
+209. ~~A return was credited to nobody.~~ **Raised and answered 13
+    December** ("Note carries salesperson"; the intercompany inbox was
+    not chosen and stays as item 208 records it), found building item
+    208. `credit_sales_invoice` raised a note naming no salesperson, so
+    sales by person put a return in "Not attributed". Measured locally
+    as the owner with `authenticated`: RM100 credited off a RM300
+    invoice made at 5% -- her commission still RM15, the RM100
+    unattributed. Production on 13 December: no salesperson and no
+    credit note. `0941` restates the function from `pg_get_functiondef`
+    with only the lines marked 0941 changed: the note names the
+    invoice's salesperson, active or not -- `app.check_salesperson_org`
+    asks only that the person is the company's. Notes raised before are
+    left as they are. New `a_credit_note_carries_its_invoices_salesperson.sql`
+    (8 assertions, failing before the migration at "the note names the
+    salesperson who made the sale: got <NULL>"); 2 / 2 mutants killed, a
+    control surviving; the earlier sweeps of the function --
+    `credit_sales_invoice.py`'s 22, `a_credit_note_goes_back_where_the_sale_was_booked.py`'s
+    4, 0931's 8 and 0932's one -- all killed on 0941's text. Whole suite
+    522 files / 19144; the eight default dates green on this file,
+    `credit_note_return.sql`, `a_credit_gives_back_what_was_charged.sql`
+    and `a_credit_names_the_line_it_credits.sql`. Locally the function
+    hashes `eb81adfc`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
