@@ -6021,6 +6021,11 @@ page and renumbering would quietly break the reference.
     from today, credited in full, the note voided: revenue RM1200 at
     once and every month still cancelled; the invoice then voided,
     2127 at a RM1200 debit and revenue RM1200.
+    **Applied, and read back** (13 December, read-only, after run
+    49116946083 on `fb3ae19` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    function hashes `2514708b`, a definer with the take-back, as here.
+    The same run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
