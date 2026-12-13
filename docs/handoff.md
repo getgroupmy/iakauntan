@@ -6101,6 +6101,12 @@ page and renumbering would quietly break the reference.
     `a_voided_credit_note_gives_back_the_months_it_cancelled.sql`,
     `revenue_recognition.sql` and `credit_note_return.sql`. Locally the
     function hashes `3f821c98`.
+    **Applied, and read back** (13 December, read-only, after run
+    49122901920 on `eab432e` had applied the migrations, its three
+    deploy jobs present; Android failed on `setup-java`'s rate limit
+    and was re-run): the function hashes `3f821c98`, a definer, the
+    months cancelled by the line credited, as here. The same run counted
+    `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
