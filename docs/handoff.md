@@ -5943,6 +5943,12 @@ page and renumbering would quietly break the reference.
     green on this file, `credit_note_return.sql`,
     `invoice_moves_its_own_stock.sql` and `multi_uom_documents.sql`.
     Locally the function hashes `38bcdf5e`.
+    **Applied, and read back** (13 December, read-only, after run
+    49101655509 on `66b5b6b` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    function hashes `38bcdf5e`, a definer, the rate gone from the cost
+    of sales, as here. The same run counted `6767 Dart tests ran
+    (floor 6767)`.
 204. ~~A void left the goods off the shelf.~~ **Raised and answered 13
     December** ("Void puts stock back"), found by asking what a void
     does besides its journal. `void_sales_document` reversed the
