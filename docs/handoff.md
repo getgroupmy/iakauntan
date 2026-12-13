@@ -5985,6 +5985,11 @@ page and renumbering would quietly break the reference.
     `a_credited_invoice_is_not_voided_as_well.sql`, `item_bundles.sql`
     and `credit_note_return.sql`. Locally the two functions hash
     `c9d002b6` together.
+    **Applied, and read back** (13 December, read-only, after run
+    49114195372 on `4e34b98` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the two
+    functions hash `c9d002b6` together, both definers, as here. The
+    same run counted `6767 Dart tests ran (floor 6767)`.
     Not here: a void's deferred revenue, task #7.
 205. ~~A void left its revenue schedule running.~~ **Raised and
     answered 13 December** ("Stop it and take it back"), found while
