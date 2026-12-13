@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19127
+19134
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2554,3 +2554,12 @@
 # quarters on top of a half cancels what is left and no more, the
 # second note taking the half that was left).
 # Whole suite 19129 here on 13 December.
+#
+# 19127 -> 19134, 13 December: 0940's a_sale_paid_for_is_still_a_sale.sql
+# (7: invoices paid in part and in full and a note set against its
+# invoice, a void and a draft beside them; a salesperson's paid and
+# part-paid invoices are his RM1500 of sales and RM150 of commission,
+# two documents, not the void nor the draft; another's part-credited
+# invoice is hers; the note set against its invoice is still credited;
+# and the report foots to the revenue on the ledger).
+# Whole suite 19136 here on 13 December.

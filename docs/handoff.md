@@ -6107,6 +6107,36 @@ page and renumbering would quietly break the reference.
     and was re-run): the function hashes `3f821c98`, a definer, the
     months cancelled by the line credited, as here. The same run counted
     `6767 Dart tests ran (floor 6767)`.
+208. ~~A sale paid for left the commission report.~~ **Raised and
+    answered 13 December** ("Count every posted state"), found sweeping
+    for readers that test a status a paid document has left.
+    `report_sales_by_person` counted a document only while its status
+    was exactly 'posted'; payment moves an invoice to 'partial' and
+    'completed', a credit note set against an invoice likewise.
+    Measured locally as the owner with `authenticated`: RM1000 and RM500
+    for one salesperson at 10%, the first paid in full and the second in
+    part -- RM0 of sales and RM0 of commission, the ledger at RM1500.
+    Production on 13 December: no salesperson yet; 67 of 194 posted
+    sales documents already partial or completed. `0940` restates the
+    report from `pg_get_functiondef` with only the lines marked 0940
+    changed: posted, partial and completed are counted, a draft and a
+    void are not. New `a_sale_paid_for_is_still_a_sale.sql` (7
+    assertions, failing before the migration at "Ali's paid and
+    part-paid invoices are his sales: RM1500: expected 1500, got 0");
+    5 / 5 mutants killed, a control surviving. The report's earlier sweep
+    re-run on 0940's text: 18 of the 19 that still apply killed by
+    `salespeople.sql`; the quotation mutant is still equivalent -- no
+    writer moves an unposted document to partial or completed, a
+    receipt set against an approved order being refused ("not posted
+    yet"). Whole suite 521 files / 19136; the eight default dates green
+    on this file, `salespeople.sql` and `commission_rates_withheld.sql`.
+    Locally the report hashes `0f91e109`. Not here, and seen while
+    reading: `intercompany_inbox` has the same exact-'posted' test, and a
+    credit note does not carry its invoice's salesperson, so a return is
+    credited to "Not attributed" and the salesperson's commission does
+    not come down -- measured in this file's fixture: RM100 credited
+    off a RM300 invoice at 5%, her commission still RM15, the RM100 in
+    "Not attributed".
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

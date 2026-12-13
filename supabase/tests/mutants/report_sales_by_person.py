@@ -23,6 +23,12 @@
 #   Both 0750 mutants -- the debit note left out of `invoiced`, and
 #   0739's type list put back -- are killed by it.
 #
+#   0940 (`a_sale_paid_for_is_still_a_sale.py`) counts partial and
+#   completed as well as posted. "A draft is commissioned" below
+#   targets the line it rewrote; its successor is there. The quotation
+#   mutant was re-run on 0940's text and is still equivalent, for the
+#   reason below: no writer moves an unposted document past posted.
+#
 #   EQUIVALENT by the writer, now: "a quotation is counted as a
 #   document". `post_sales_document_internal` posts four types --
 #   invoice, debit note, credit note, refund note -- and refuses the

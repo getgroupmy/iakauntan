@@ -2336,6 +2336,10 @@ Stated plainly so nothing here is mistaken for finished:
   took too little, and a note crediting goods cancelled the service
   beside them. Each line's months now go by that line's share, of the
   month as it was
+- A sale paid for is still a sale, since `0940`. Sales and commission
+  by salesperson counted an invoice only until it was paid; paid in
+  part or in full, it left the report. Every state a document reaches
+  the ledger in is counted now
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
