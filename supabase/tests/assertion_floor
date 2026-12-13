@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19077
+19094
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2512,3 +2512,17 @@
 # second void is refused; and at the end 1310 and the shelf agree and
 # the cost of sales is nothing).
 # Whole suite 19079 here on 13 December.
+#
+# 19077 -> 19094, 13 December: 0937's
+# a_void_stops_the_revenue_it_was_earning.sql (17: some months of an
+# invoice deferring revenue to two accounts are recognised by today and
+# some are to come; voided, what was recognised is taken back, each on
+# its own account, 2127 holding only what another invoice has still to
+# earn, in one journal for what was recognised, dated today; the months
+# to come are cancelled by the void and the months recognised are not
+# marked cancelled; an invoice with nothing recognised has nothing taken
+# back and every month cancelled, 2127 at nothing; one that deferred
+# nothing writes nothing of the kind; and recognised a year on, nothing
+# more is released, revenue, 2127 and the receivable at nothing, the
+# report listing none of them).
+# Whole suite 19096 here on 13 December.

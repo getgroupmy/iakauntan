@@ -5986,6 +5986,36 @@ page and renumbering would quietly break the reference.
     and `credit_note_return.sql`. Locally the two functions hash
     `c9d002b6` together.
     Not here: a void's deferred revenue, task #7.
+205. ~~A void left its revenue schedule running.~~ **Raised and
+    answered 13 December** ("Stop it and take it back"), found while
+    building item 204: `recognise_revenue` never asks whether the
+    invoice is void, and only a credit note (`app.cancel_revenue_schedule`,
+    `0310`) stopped a schedule. Measured locally as the owner with
+    `authenticated`: RM1200 of a year's service from seventy days ago,
+    two months recognised (RM200.55), voided -- 2127 left at a RM200.55
+    debit and revenue at RM200.55 for a void sale; recognised a year on,
+    revenue RM1200 and 2127 RM1200 debit. Production on 13 December: no
+    line with a service period, no schedule. `0937` restates
+    `void_sales_document` from what `0936` left, with only the lines
+    marked 0937 added: the months to come are cancelled, naming the void
+    in `cancelled_by_id`, with no journal (the reversal has cleared
+    them); the months recognised are taken back, Dr each revenue account
+    they credited, Cr 2127, on the day of the reversal. New
+    `a_void_stops_the_revenue_it_was_earning.sql` (17 assertions,
+    failing before the migration at "what was recognised is taken back:
+    expected -300, got -600.82"); 8 / 8 mutants killed, a control
+    surviving; the earlier sweeps of the function -- 0934's, 0936's, 0770's
+    ten, 0803's six, 0888's two and the two superseded ones -- all killed
+    on 0937's text. Whole suite 518 files / 19096; the eight default
+    dates green on this file, `revenue_recognition.sql`,
+    `a_void_puts_the_goods_back.sql` and `void_an_invoice.sql`. Locally
+    the function hashes `2514708b`. Not here,
+    and measured the same day: a credit note that cancelled months,
+    then voided, leaves its cancellation standing -- the void reverses
+    the note's own journal and not the cancellation's. RM1200 deferred
+    from today, credited in full, the note voided: revenue RM1200 at
+    once and every month still cancelled; the invoice then voided,
+    2127 at a RM1200 debit and revenue RM1200.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

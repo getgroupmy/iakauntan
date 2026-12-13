@@ -2320,6 +2320,11 @@ Stated plainly so nothing here is mistaken for finished:
   of sales as well. Each movement the document made is now undone at the
   cost it went out at, on the day of the reversal, a batch back to the
   batch it came from
+- A void stops the revenue it was earning, since `0937`. Voiding an
+  invoice whose revenue is earned month by month left its schedule
+  running: what had been recognised stayed in revenue and the months
+  to come went on releasing a void sale. The months to come are now
+  cancelled and what was recognised is taken back
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
