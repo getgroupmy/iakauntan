@@ -2325,6 +2325,11 @@ Stated plainly so nothing here is mistaken for finished:
   running: what had been recognised stayed in revenue and the months
   to come went on releasing a void sale. The months to come are now
   cancelled and what was recognised is taken back
+- A voided credit note gives back the months it cancelled, since
+  `0938`. A credit note against revenue earned month by month cancels
+  its share of the months to come; voiding the note left that
+  standing. Each cancellation is now written down note by note and
+  month by month, and a voided note gives back exactly its own share
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

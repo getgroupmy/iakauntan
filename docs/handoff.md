@@ -6026,6 +6026,50 @@ page and renumbering would quietly break the reference.
     deploy jobs present, green first time, Android included): the
     function hashes `2514708b`, a definer with the take-back, as here.
     The same run counted `6767 Dart tests ran (floor 6767)`.
+206. ~~A voided credit note left its cancellation standing.~~ **Raised
+    and answered 13 December** ("Undo the cancellation"), found building
+    item 205. `app.cancel_revenue_schedule` (`0310`) moves a note's
+    share of the months to come out of 2127 into revenue in a journal of
+    its own; `void_sales_document` reversed only the note's journal.
+    Measured locally as the owner with `authenticated`: RM1200 of a
+    year's service from today, credited in full, the note voided --
+    revenue RM1200 at once and every month still cancelled; the invoice
+    voided after, 2127 at a RM1200 debit and revenue RM1200. Production
+    on 13 December: no schedule and no credit note. A month kept only a
+    running `cancelled_amount` and the last note in `cancelled_by_id`, so
+    nothing said what each of two notes had taken: `0938` adds
+    `public.revenue_schedule_cancellations` (a row per note and month,
+    `undone_at` when given back; read by members with the same
+    restrictive self-service policy as the months, written only by the
+    definers, in the live feed as every table with an org_id is --
+    `live_change_feed.sql` caught it missing), backfills it once from the months' own columns, restates
+    `app.cancel_revenue_schedule` to write it, and restates
+    `void_sales_document` from what `0937` left: a void writes down the
+    months it cancels, and a voided credit note reverses its
+    cancellation journal, gives each month back its own share, releases
+    at once its share of any month recognised since, and leaves each
+    month named after the note still holding a share. New
+    `a_voided_credit_note_gives_back_the_months_it_cancelled.sql` (24
+    assertions; it fails before the migration for want of the table,
+    and a copy without the table's reads fails at "voided, every month
+    has back what the note took: expected 0, got 499.75"); 10 / 10
+    mutants killed, a control surviving; the earlier sweeps of
+    `void_sales_document` all killed on 0938's text -- 0937's five whose
+    lines 0938 repeats run with wider context. The date runs caught the
+    test, not the migration, on 28 December: today + 40 reached the end
+    of the second invoice's first month, which three assertions assumed
+    still to come; they read the schedule now. Whole suite 519 files /
+    19120; the eight default dates green on this file,
+    `a_void_stops_the_revenue_it_was_earning.sql`, `revenue_recognition.sql`
+    and `credit_note_return.sql`. Locally the two functions
+    hash `95d935d6` together. Not here, and measured the same day:
+    `app.cancel_revenue_schedule` takes the note's share of the whole
+    document and applies it to what is LEFT of each month. Two
+    quarter-credits of a year from next month left each month about 43%
+    cancelled, not 50%, and revenue at -RM75 now, to come back RM75 too
+    high later; and a note crediting only the RM1000 goods line of an
+    invoice that also defers RM1200 of service cancelled RM545.46 of the
+    service's months. Totals over the life come right; the months do not.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

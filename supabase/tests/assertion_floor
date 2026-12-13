@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19094
+19118
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2526,3 +2526,19 @@
 # more is released, revenue, 2127 and the receivable at nothing, the
 # report listing none of them).
 # Whole suite 19096 here on 13 December.
+#
+# 19094 -> 19118, 13 December: 0938's
+# a_voided_credit_note_gives_back_the_months_it_cancelled.sql (24: a
+# note half crediting an invoice writes down what it takes of each
+# month to come, half of each; a month it took half of is recognised
+# since; voided, every month has back what it took, nothing names it,
+# its rows are undone, its cancellation journal reversed, the half of
+# the month recognised since released now, revenue every month
+# recognised whole, 2127 every month to come whole, the receivable the
+# invoices again; of two notes, one voided, each month keeps exactly
+# the other's share and is named after it, 2127 agreeing, and the other
+# voided too the year is whole, 2127 agreeing; a void writes down the
+# months it cancels, one row for each, and there are some; the invoices voided, a year on revenue, 2127 and
+# the receivable at nothing; a member reads the rows and cannot write
+# or undo one).
+# Whole suite 19120 here on 13 December.
