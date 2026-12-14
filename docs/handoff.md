@@ -6341,8 +6341,8 @@ page and renumbering would quietly break the reference.
     `manual_journal.sql` checked that refusal by SQLSTATE alone. It
     checks the words now, and the mutant dies. Whole suite 526 files /
     19189; the eight default dates green on this file and the six it
-    touched. The three functions, applied fresh from the migration,
-    hash `psql:supabase/migrations/0945_a_hand_journal_does_not_touch_the_receivable_or_the_payable.sql:82: ERROR:  trigger "a_recurring_journal_keeps_off_control_accounts" for relation "recurring_journals" already exists` together.
+    touched. The three functions, on the cluster that whole-suite run
+    built from the migrations, hash `eedcd330` together.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
