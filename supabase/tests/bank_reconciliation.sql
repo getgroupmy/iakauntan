@@ -1390,10 +1390,18 @@ begin
     raise notice 'ok   a line for nothing has nothing to post';
   end;
 
+  -- By its words, not by SQLSTATE alone. Since `0765` a guard on
+  -- `gl_lines` refuses a line on a heading too, with the same 23514 --
+  -- so with this function's own heading check removed the posting was
+  -- still refused, one step later, and an assertion on the code alone
+  -- went on passing. The 0946 re-sweep found the mutant alive.
   begin
     perform public.post_bank_transaction(v_line, v_group);
     raise exception 'FAIL: posted to a heading';
   exception when sqlstate '23514' then
+    if sqlerrm not like '% is a heading, not an account postings can go to.%' then
+      raise exception 'FAIL: a heading was refused, but not by post_bank_transaction: %', sqlerrm;
+    end if;
     raise notice 'ok   a heading cannot receive a posting';
   end;
 

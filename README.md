@@ -2360,6 +2360,10 @@ Stated plainly so nothing here is mistaken for finished:
   `0945`. A manual or recurring journal to a control account moved
   the ledger with no document behind it, and the aged listing stopped
   adding up to it; use a credit or debit note instead
+- Nor does a journal file or a bank statement line, since `0946`: the
+  journal importer reports a row on a control account as a problem,
+  a statement line is refused one (record the receipt or payment and
+  match the line to it), and a bank rule may not name one
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

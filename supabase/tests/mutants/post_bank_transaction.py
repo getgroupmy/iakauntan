@@ -49,6 +49,17 @@
 #     balances perfectly, posts cleanly, and reconciles. No balance
 #     assertion anywhere could see them.
 #
+# RE-RUN, 14 December, against 0946 (which restates the function and
+# adds a refusal of the receivable and payable control accounts): the
+# heading mutant had come back to life. Not 0946's doing -- 4000 is a
+# revenue heading -- but `0765`'s, eleven days after the sweep above:
+# `gl_lines_not_on_a_heading` refuses the line with the same 23514,
+# and `bank_reconciliation.sql` caught the code alone. It checks the
+# words now. 24 on the first file, the three matter mutants on the
+# second, 27 of 27; the control lives on both. The 0946 refusal's own
+# mutants are in `an_import_or_a_statement_line_does_not_touch_the_
+# receivable_or_the_payable.py`.
+#
 # AND THE TWO-GUARDS-ONE-CODE SHAPE, for the fifth time in this sweep.
 # `reconciliation_id is not null` and `matched_table is not null` sit
 # one after the other, both raise 23514, and both always hold together

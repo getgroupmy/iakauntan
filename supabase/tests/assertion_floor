@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19187
+19203
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2614,3 +2614,16 @@
 # name the receivable, one between other accounts is kept, and is not
 # changed to name the payable afterwards).
 # Whole suite 19189 here on 14 December.
+#
+# 19187 -> 19203, 14 December: 0946's
+# an_import_or_a_statement_line_does_not_touch_the_receivable_or_the_payable.sql
+# (16: the journal importer's dry run names the receivable row, the
+# payable row and a customer's receivable of its own, but not an entry
+# between other accounts in the same file; the file is not imported,
+# and one between other accounts imports as before; a statement line
+# is not posted to the receivable, nor the payable, nor a customer's
+# receivable of its own, so the receivable is still what the invoice
+# says and the aged listing still adds up to it, and a line to another
+# account posts as before; a bank rule does not name the receivable
+# nor a customer's receivable of its own, one naming another account
+# is kept, and is not changed to name the payable afterwards).

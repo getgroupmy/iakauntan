@@ -6368,6 +6368,79 @@ page and renumbering would quietly break the reference.
     may execute neither `app.` function. The trigger is on
     `recurring_journals`, `BEFORE INSERT OR UPDATE OF template, org_id`,
     and no template in production names a control account.
+
+214. ~~A journal file or a bank statement line could post to the
+    receivable or the payable.~~ **Raised and answered 14 December**
+    ("Refuse both"), found checking 213's claim that imports "keep
+    their own doors". The opening-balance importer's does -- it skips
+    the control accounts and takes their figure from the open invoices
+    and bills. The journal importer's did not: `app.validate_journal_rows`
+    asked only whether an account was a heading or retired, and
+    `import_journals` posted a `manual` journal to whatever code the
+    file named. And `post_bank_transaction` -- "Post this line" on the
+    reconciliation screen -- took a control account as readily as any
+    other. Measured locally as the owner with `authenticated`: an
+    invoice of RM1000; a journal file Dr 1210 RM500 / Cr 4100 imported,
+    1210 at RM1500 and the aged listing at RM1000; then a RM300 deposit
+    on the statement posted to 1210, 1210 at RM1200, the listing at
+    RM1000, the invoice still owing RM1000. Production on 14 December:
+    five statement lines posted, none to a control account; no imported
+    journal; no bank rule. `post_expense` and `post_client_transaction`
+    were looked at as well and are not doors: an expense's accounts
+    carry 0926's `posting` rule, which already refuses a control
+    account, and a client-account transaction posts only to the client
+    bank account and the client-monies liability.
+
+    `0946` restates `app.validate_journal_rows` (a row on a control
+    account is a problem, so the dry run names it and the commit imports
+    nothing) and `post_bank_transaction` (refused, "record it, then
+    match this line to it"), each from `pg_get_functiondef` with only
+    the lines marked 0946 added, and adds
+    `app.a_bank_rule_keeps_off_control_accounts` on `bank_rules`,
+    `BEFORE INSERT OR UPDATE OF account_id` -- all a rule does is offer
+    its account to `post_bank_transaction`. By subtype, as in 0945: the
+    test uses a customer's own receivable, 1215, on all three doors,
+    and a mutant written against the numbers 1210 and 2110 dies on each.
+    New `an_import_or_a_statement_line_does_not_touch_the_receivable_or_the_payable.sql`
+    (16 assertions); 13 of 13 mutants killed, the control alive. One of
+    its assertions was wrong the first time and is worth knowing: a row
+    refused by the validator is left out of its entry's totals, so the
+    OTHER rows of that entry are reported as not balancing -- always
+    were. "The rows beside it are ok" is asserted on an entry of its own
+    in the same file.
+
+    The re-sweeps of the two restated functions: the 0774 contact
+    mutants 5 of 5 on `import_journals.sql`; `post_bank_transaction.py`
+    27 of 27 across `bank_reconciliation.sql` and
+    `matter_on_a_bank_line.sql` -- after one fix. Its heading mutant had
+    come back to life, and not because of 0946: `0765` (16 October,
+    eleven days after that sweep) refuses a line on a heading in
+    `gl_lines` with the same 23514, and `bank_reconciliation.sql` caught
+    the code alone. It checks the words now -- the same shape 0945 found
+    in `manual_journal.sql`. Whole suite 527 files / 19205; the eight
+    default dates green on the new file and the five it touched. The
+    three functions, on the cluster that whole-suite run built,
+    hash `f5bec6d8` together (`validate_journal_rows` `d9541a0f`,
+    `post_bank_transaction` `824f7ad0`, the trigger function `8f23bcc6`).
+
+    **And the pickers.** After 0945 and 0946 four pickers still offered
+    the control accounts the server now refuses: the journal editor,
+    the recurring template, "Post this line" and the bank rule dialog.
+    `Account.isControl` (by subtype) and `accountPickerOptions(...,
+    controls: false)` take them off those four; every other picker of
+    an account -- a budget line, a contact's own receivable -- keeps
+    them, and a test says so. `control_accounts_are_not_offered_test.dart`
+    opens the bank rule dialog, the journal editor and the recurring
+    editor from their real entry points and reads the options each hands
+    its picker; `reconciliation_screen_test.dart` asserts it on the open
+    list of "Post this line". `scripts/mutate.py` against all six source
+    files, a no-op control last on each: 10 of 10 killed. Two mutant
+    names began with the word "controls" and the harness took them for
+    controls -- "CONTROL KILLED", "the harness is broken" -- until they
+    were renamed: a name beginning with that word IS a control to it.
+    Flutter was not in this container after a worker restart; 3.47.4,
+    CI's version, was fetched from Google's release bucket and checked
+    against the SHA-256 the release index gives.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

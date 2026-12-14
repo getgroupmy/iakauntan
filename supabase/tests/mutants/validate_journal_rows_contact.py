@@ -8,6 +8,12 @@
 #       supabase/migrations/0774_a_contact_code_in_a_journal_file_is_somebody.sql \
 #       supabase/tests/import_journals.sql \
 #       supabase/tests/mutants/validate_journal_rows_contact.py
+#
+# RE-RUN, 14 December, against 0946, which restates the validator to
+# refuse a row on a receivable or payable control account: 5 of 5
+# killed on `import_journals.sql`, the control alive. That refusal's
+# own mutants are in `an_import_or_a_statement_line_does_not_touch_
+# the_receivable_or_the_payable.py`.
 
 m("an unknown contact code passes",
   "validate_journal_rows",
