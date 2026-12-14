@@ -29,6 +29,10 @@ begin;
 
 \i supabase/tests/_helpers.sql
 
+-- Since 0945 a recurring template keeps off the payable control
+-- account, so the templates here credit 2120, accruals -- which is
+-- what a standing monthly charge is -- rather than 2110.
+
 create or replace function pg_temp.rs_org(p_name text)
 returns uuid language plpgsql as $$
 declare v_org uuid := pg_temp.test_org(p_name);
@@ -53,7 +57,7 @@ begin
   select id into v_exp from public.accounts
    where org_id = p_org and code = '6100' order by code limit 1;
   select id into v_ap from public.accounts
-   where org_id = p_org and code = '2110' order by code limit 1;
+   where org_id = p_org and code = '2120' order by code limit 1;
   return jsonb_build_object('lines', jsonb_build_array(
     jsonb_build_object('account_id', coalesce(p_dr_account, v_exp),
                        'debit', p_amount, 'credit', 0),
@@ -867,7 +871,7 @@ begin
   select id into v_exp from public.accounts
    where org_id = v_org and code = '6100' order by code limit 1;
   select id into v_ap from public.accounts
-   where org_id = v_org and code = '2110' order by code limit 1;
+   where org_id = v_org and code = '2120' order by code limit 1;
   v_tpl := jsonb_build_object('lines', jsonb_build_array(
     jsonb_build_object('account_id', v_exp, 'debit', 1200, 'credit', 0),
     jsonb_build_object('account_id', v_ap,  'debit', 0, 'credit', 1200)));
@@ -950,7 +954,7 @@ begin
   select id into v_exp from public.accounts
    where org_id = v_b and code = '6100' order by code limit 1;
   select id into v_ap from public.accounts
-   where org_id = v_b and code = '2110' order by code limit 1;
+   where org_id = v_b and code = '2120' order by code limit 1;
 
   insert into public.recurring_journals
     (org_id, name, frequency, interval_count, start_date,
@@ -998,7 +1002,7 @@ begin
   select id into v_exp from public.accounts
    where org_id = v_org and code = '6100' order by code limit 1;
   select id into v_ap from public.accounts
-   where org_id = v_org and code = '2110' order by code limit 1;
+   where org_id = v_org and code = '2120' order by code limit 1;
   v_tpl := jsonb_build_object('lines', jsonb_build_array(
     jsonb_build_object('account_id', v_exp, 'debit', 700, 'credit', 0),
     jsonb_build_object('account_id', v_ap,  'debit', 0, 'credit', 700)));
@@ -1560,7 +1564,7 @@ begin
   select id into v_exp from public.accounts
    where org_id = v_org and code = '6100' order by code limit 1;
   select id into v_ap from public.accounts
-   where org_id = v_org and code = '2110' order by code limit 1;
+   where org_id = v_org and code = '2120' order by code limit 1;
   v_tpl := jsonb_build_object('lines', jsonb_build_array(
     jsonb_build_object('account_id', v_exp, 'debit', 1200, 'credit', 0),
     jsonb_build_object('account_id', v_ap,  'debit', 0, 'credit', 1200)));

@@ -151,13 +151,15 @@ begin
   -- A header account. Every report sums a group over its children, so a
   -- line hung directly off one is counted twice or not at all depending
   -- on which report you read.
-  begin
-    perform public.post_manual_journal(v_org, date '2026-03-31',
-      pg_temp.two_lines(v_header, v_accrual, 100), 'onto a header');
-    raise exception 'FAIL: posted onto a group account';
-  exception when sqlstate '23514' then
-    raise notice 'ok   a group account is refused';
-  end;
+  -- By its words. A later guard on journal lines refuses a heading too,
+  -- with the same SQLSTATE ("Account 2100 (Current Liabilities) is a
+  -- heading"), so a refusal by SQLSTATE alone passed with this
+  -- function's own heading check deleted -- found re-running this
+  -- sweep on 0945's text, 14 December.
+  perform pg_temp.check_refused('a group account is refused',
+    format('select public.post_manual_journal(%L, %L, %L::jsonb, %L)',
+           v_org, date '2026-03-31', pg_temp.two_lines(v_header, v_accrual, 100), 'onto a header'),
+    'A line names an account that is not an active postable account of this organization', '23514');
 
   -- A deactivated account is deactivated for a reason.
   select id into v_dormant from public.accounts

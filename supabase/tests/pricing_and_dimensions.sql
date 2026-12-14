@@ -15,6 +15,10 @@ begin;
 
 \i supabase/tests/_helpers.sql
 
+-- Since 0945 a recurring template keeps off the payable control
+-- account, so the templates here credit 2120, accruals -- which is
+-- what a standing monthly charge is -- rather than 2110.
+
 create or replace function pg_temp.pl_org(p_name text)
 returns uuid language plpgsql as $$
 declare v_org uuid;
@@ -212,7 +216,7 @@ declare
   v_exp uuid; v_ap uuid; v_rj uuid;
 begin
   select id into v_exp from public.accounts where org_id = v_org and code = '6100';
-  select id into v_ap  from public.accounts where org_id = v_org and code = '2110';
+  select id into v_ap  from public.accounts where org_id = v_org and code = '2120';
 
   insert into public.recurring_journals
     (org_id, name, frequency, interval_count, start_date, next_run_date,
@@ -255,7 +259,7 @@ declare
   v_exp uuid; v_ap uuid; v_rj uuid;
 begin
   select id into v_exp from public.accounts where org_id = v_org and code = '6100';
-  select id into v_ap  from public.accounts where org_id = v_org and code = '2110';
+  select id into v_ap  from public.accounts where org_id = v_org and code = '2120';
 
   insert into public.recurring_journals
     (org_id, name, frequency, interval_count, start_date, next_run_date,

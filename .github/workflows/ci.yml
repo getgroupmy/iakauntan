@@ -1386,7 +1386,8 @@ jobs:
                    supabase/tests/a_credit_note_carries_its_invoices_salesperson.sql \
                    supabase/tests/money_is_set_only_against_what_is_owed.sql \
                    supabase/tests/a_documents_journal_is_undone_with_the_document.sql \
-                   supabase/tests/a_contra_a_deposit_or_a_cheque_is_undone_with_itself.sql; do
+                   supabase/tests/a_contra_a_deposit_or_a_cheque_is_undone_with_itself.sql \
+                   supabase/tests/a_hand_journal_does_not_touch_the_receivable_or_the_payable.sql; do
             echo "== $f"
             # Captured, NOT piped. This step runs under `bash -e` with no
             # `pipefail`, so `psql ... | grep` would hand the shell grep's

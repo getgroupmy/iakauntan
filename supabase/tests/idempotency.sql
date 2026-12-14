@@ -60,9 +60,14 @@ create or replace function pg_temp.balanced_lines(p_org uuid)
 returns jsonb language plpgsql as $$
 declare v_dr uuid; v_cr uuid;
 begin
+  -- Any asset but a control account: since 0945 a manual journal keeps
+  -- off the receivable and the payable. Ordered, so which one is the
+  -- same on every run.
   select id into v_dr from public.accounts
    where org_id = p_org and is_active and not is_group
-     and account_type = 'asset' limit 1;
+     and account_type = 'asset'
+     and account_subtype not in ('accounts_receivable', 'accounts_payable')
+   order by code limit 1;
   select id into v_cr from public.accounts
    where org_id = p_org and is_active and not is_group
      and account_type = 'revenue' limit 1;
@@ -282,8 +287,11 @@ begin
   select id into v_a from public.accounts
    where org_id = v_org and account_type = 'expense'
      and not is_group and is_active order by code limit 1;
+  -- The first liability but the payable: since 0945 a manual journal
+  -- keeps off the control accounts.
   select id into v_b from public.accounts
    where org_id = v_org and account_type = 'liability'
+     and account_subtype not in ('accounts_receivable', 'accounts_payable')
      and not is_group and is_active order by code limit 1;
   -- Nothing below proves anything without these.
   perform pg_temp.check_true('the fixture found two postable accounts',

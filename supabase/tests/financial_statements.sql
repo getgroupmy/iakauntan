@@ -590,14 +590,18 @@ begin
       jsonb_build_object('account_id', v_bank, 'debit', 0, 'credit', 300,
                          'description', 'Float')),
     'Cash for the till');
-  perform public.post_manual_journal(v_org, date '2026-04-10',
+  -- A sale and its collection through the receivable, written straight
+  -- into the ledger: since 0945 the manual journal door keeps off the
+  -- control accounts, and what is under test here is the statements,
+  -- which read the same lines either way.
+  perform public.create_gl_entry(v_org, date '2026-04-10', 'manual'::app.journal_source,
     jsonb_build_array(
       jsonb_build_object('account_id', pg_temp.acct(v_org, '1210'),
                          'debit', 100, 'credit', 0, 'description', 'Sale'),
       jsonb_build_object('account_id', pg_temp.acct(v_org, '4100'),
                          'debit', 0, 'credit', 100, 'description', 'Sale')),
     'Invoiced');
-  perform public.post_manual_journal(v_org, date '2026-04-20',
+  perform public.create_gl_entry(v_org, date '2026-04-20', 'manual'::app.journal_source,
     jsonb_build_array(
       jsonb_build_object('account_id', v_bank, 'debit', 100, 'credit', 0,
                          'description', 'Paid'),

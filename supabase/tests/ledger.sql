@@ -251,7 +251,9 @@ begin
   perform public.create_fiscal_year(v_org, date '2026-01-01');
   select id into v_exp from public.accounts
    where org_id = v_org and is_group = false and account_type = 'expense' limit 1;
-  select id into v_ap from public.accounts where org_id = v_org and code = '2110';
+  -- 2120, not 2110: since 0945 a recurring template keeps off the
+  -- payable control account, and an accrual is what this is.
+  select id into v_ap from public.accounts where org_id = v_org and code = '2120';
 
   insert into public.employees
     (org_id, employee_no, full_name, hire_date, basic_salary, residency_status)

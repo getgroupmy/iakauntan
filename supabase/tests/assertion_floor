@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19178
+19187
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2604,3 +2604,13 @@
 # the reverser beneath -- the contra giving its invoice back, the cheque
 # giving its invoice back).
 # Whole suite 19180 here on 14 December.
+#
+# 19178 -> 19187, 14 December: 0945's
+# a_hand_journal_does_not_touch_the_receivable_or_the_payable.sql (9: a
+# manual journal does not post to the receivable, nor the payable, nor
+# a customer's receivable of its own, so the receivable is still what
+# the invoice says and the aged listing still adds up to it; a journal
+# between other accounts posts as before; a recurring template does not
+# name the receivable, one between other accounts is kept, and is not
+# changed to name the payable afterwards).
+# Whole suite 19189 here on 14 December.

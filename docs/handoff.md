@@ -6306,6 +6306,43 @@ page and renumbering would quietly break the reference.
     hash `c70a3b71` (`reverse_gl_entry`), `659d5440` (`void_contra`),
     `448b42d7` (`void_deposit`) and `07b49f4c` (`cancel_pdc`), together
     `6672d3dd`, all definers, as here. The same run counted `6767 Dart tests ran (floor 6767)`.
+213. ~~A hand journal could post to the receivable or the payable.~~
+    **Raised and answered 14 December** ("Refuse control accounts"),
+    found asking what else moves the ledger with no document behind it.
+    `post_manual_journal` and a recurring journal's template took any
+    active postable account. Measured locally as the owner with
+    `authenticated`: an invoice of RM1000, then a manual journal Dr 1210
+    RM300 / Cr 4100 naming the customer -- allowed; the aged listing at
+    RM1000, 1210 at RM1300. Production on 14 December: no manual or
+    recurring journal on a control account, no recurring template at
+    all. `0945` adds `app.control_account_in` -- the first account of
+    subtype `accounts_receivable` or `accounts_payable` a set of lines
+    names, with the refusal; `0912` already makes any account a contact
+    names as its own one of those -- restates `post_manual_journal` with
+    only the lines marked 0945 added, and refuses a recurring template
+    naming one (`app.a_recurring_journal_keeps_off_control_accounts`).
+    Imports, opening balances, expenses and client-account transactions
+    keep their own doors; a bad debt is written off with a credit note.
+    The suite found five files using a hand journal to a control
+    account as a fixture: the recurring templates in `ledger.sql`,
+    `pricing_and_dimensions.sql` and `recurring_shapes.sql` now credit
+    2120, accruals, which is what a standing monthly charge is;
+    `idempotency.sql`'s journals skip the control accounts and pick in
+    order; and `financial_statements.sql`'s sale and collection through
+    1210 are written straight into the ledger as the owner, the
+    statements reading the same lines either way. New
+    `a_hand_journal_does_not_touch_the_receivable_or_the_payable.sql` (9
+    assertions, failing before the migration at "a manual journal does
+    not post to the receivable: it was not refused at all"); 5 / 5
+    mutants killed, a control surviving. The manual journal's earlier
+    sweep (`post_manual_journal.py`) re-run on 0945's text left "a
+    heading is posted to" alive -- not for 0945: a later guard on
+    journal lines refuses a heading with the same SQLSTATE, and
+    `manual_journal.sql` checked that refusal by SQLSTATE alone. It
+    checks the words now, and the mutant dies. Whole suite 526 files /
+    19189; the eight default dates green on this file and the six it
+    touched. The three functions, applied fresh from the migration,
+    hash `psql:supabase/migrations/0945_a_hand_journal_does_not_touch_the_receivable_or_the_payable.sql:82: ERROR:  trigger "a_recurring_journal_keeps_off_control_accounts" for relation "recurring_journals" already exists` together.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

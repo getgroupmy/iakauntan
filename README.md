@@ -2356,6 +2356,10 @@ Stated plainly so nothing here is mistaken for finished:
 - A contra, a deposit or a post-dated cheque is undone with itself,
   since `0944`: their journals are refused on the journal screen as
   well, each naming its own undo
+- A hand journal does not touch the receivable or the payable, since
+  `0945`. A manual or recurring journal to a control account moved
+  the ledger with no document behind it, and the aged listing stopped
+  adding up to it; use a credit or debit note instead
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
