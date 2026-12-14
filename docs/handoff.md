@@ -6573,6 +6573,12 @@ page and renumbering would quietly break the reference.
     functions, on the cluster that whole-suite run built, hash
     `ae678bd3` together (`revalue_foreign_balances` `9019843d`,
     `fx_revaluation_preview` `67795b2d`).
+
+    **Applied, and read back.** Run 49313375904 on `b552225` was green
+    and applied it. In production, read-only: `revalue_foreign_balances`
+    `9019843d`, `fx_revaluation_preview` `67795b2d` -- `ae678bd3`
+    together, the local value; both definers, executable by
+    `authenticated` as before.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
