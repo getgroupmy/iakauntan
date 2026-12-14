@@ -6261,7 +6261,8 @@ page and renumbering would quietly break the reference.
     the eight default dates green on this file, `reversal.sql`,
     `reversal_after_what_it_undoes.sql`, `void_an_invoice.sql` and
     `a_reversal_reverses_all_of_a_line.sql`. Locally the three functions
-    hash `60420b56` together.
+    hash `60420b56` together. Not here, then: a contra's, deposit's or post-dated
+    cheque's journal, item 212.
     **Applied, and read back** (14 December, read-only, after run
     49226759529 on `22f2934` had applied the migrations, its three
     deploy jobs present, green first time, Android included): the
@@ -6271,9 +6272,34 @@ page and renumbering would quietly break the reference.
     one and not the one beneath. **The `60420b56` above is wrong**: it
     was taken from a cluster just through eleven mutation sweeps, and
     the committed migration, applied fresh here, hashes `469a9d7f` as
-    production does. The same run counted `6767 Dart tests ran (floor 6767)`. Not here: a contra's, deposit's or post-dated
-    cheque's journal is still reversible by hand, and none of those has
-    been measured.
+    production does. The same run counted `6767 Dart tests ran (floor 6767)`.
+212. ~~A contra's, deposit's or cheque's journal could be reversed on
+    its own.~~ **Raised and answered 14 December** ("Same refusal for all
+    three"), item 211's "Not here". Measured locally as an accountant
+    with `authenticated`: a contra setting a bill off against RM200 of
+    an invoice, its journal reversed through `reverse_gl_entry` --
+    allowed, the invoice still RM200 paid, the contra posted with both
+    allocations, the ledger having undone it. Production on 14 December:
+    none reversed by hand. `0944` restates `public.reverse_gl_entry` from
+    what `0943` left, with only the lines marked 0944 added: a journal a
+    contra (`contra_notes`), a deposit (`deposit_notes`, which its
+    applications and settlements post under too) or a post-dated cheque
+    posted is refused, naming it and its undo; and `void_contra`,
+    `void_deposit` and `cancel_pdc` each have their one reversal, marked
+    0944, go through `app.reverse_gl_entry_internal`. New
+    `a_contra_a_deposit_or_a_cheque_is_undone_with_itself.sql` (9
+    assertions, failing before the migration at "a contra's journal is
+    not reversed on its own: it was not refused at all"); 6 / 6 mutants
+    killed, a control surviving. The earlier sweeps re-run on 0944's
+    text: `void_contra.py`, `void_deposit.py` and `cancel_pdc.py`, the
+    mutants on their reversal line carried to its new text -- three of
+    them stale since 0888 had rewritten the line, their date checks
+    left to 0888's own sweep, whose two on these functions also ran --
+    all killed but `cancel_pdc`'s "dated by the default", equivalent as
+    it was recorded from the start; 0943's 7 on the wrapper, killed.
+    Whole suite 525 files / 19180; the eight default dates green on
+    this file, `contra.sql`, `deposits.sql`, `post_dated_cheques.sql`
+    and 0943's. Locally the four functions hash `6672d3dd` together.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

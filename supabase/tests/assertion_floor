@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19169
+19178
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2595,3 +2595,12 @@
 # client's, and keeps its own guards -- a journal that does not exist,
 # somebody who may not post).
 # Whole suite 19171 here on 14 December.
+#
+# 19169 -> 19178, 14 December: 0944's
+# a_contra_a_deposit_or_a_cheque_is_undone_with_itself.sql (9: a
+# contra's journal is not reversed on its own, so the invoice is still
+# set off and the ledger agrees; nor a deposit's, nor a post-dated
+# cheque's; and each undone with itself reverses its journal through
+# the reverser beneath -- the contra giving its invoice back, the cheque
+# giving its invoice back).
+# Whole suite 19180 here on 14 December.

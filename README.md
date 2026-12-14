@@ -2353,6 +2353,9 @@ Stated plainly so nothing here is mistaken for finished:
   the journal screen moved the ledger and left the document as it
   was. Those journals are refused there now, naming the document and
   how to undo it
+- A contra, a deposit or a post-dated cheque is undone with itself,
+  since `0944`: their journals are refused on the journal screen as
+  well, each naming its own undo
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider
