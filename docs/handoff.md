@@ -6343,6 +6343,21 @@ page and renumbering would quietly break the reference.
     19189; the eight default dates green on this file and the six it
     touched. The three functions, on the cluster that whole-suite run
     built from the migrations, hash `eedcd330` together.
+
+    **CI's first run on it (`dede987`, run 49242267363) went red, and
+    the rule was right.** `idempotency.sql` built its recurring-journal
+    fixture from `account_type = 'asset' and not is_group limit 1`,
+    with no `order by`. On every local cluster that returned some other
+    asset; on CI's it returned 1210, and the new trigger refused the
+    template. Nothing was applied: the apply step skips on a red run.
+    The fixture now excludes the two control subtypes and orders by
+    code, as its two neighbours already did since 0945. A sweep of
+    every test that reaches `post_manual_journal`, a recurring template
+    or `import_journals` found no other unordered lookup that can land
+    on a control account. The lesson is the old one, paid again: a
+    local pass says nothing about a fixture whose answer depends on
+    heap order. Look for `limit 1` without `order by` in anything a new
+    refusal touches.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

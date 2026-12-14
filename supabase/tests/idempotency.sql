@@ -2518,8 +2518,15 @@ begin
     1);
 
   -- ---- state: run_recurring_journals_for advances next_run_date ----
+  -- Any asset but a control account, and ordered. This read `limit 1`
+  -- with no order until 0945's CI run, where the heap handed it 1210 --
+  -- which 0945 refuses on a recurring template -- while every local run
+  -- had been handed something else. Which row an unordered `limit 1`
+  -- returns is not something a fixture may depend on.
   select id into v_dr from public.accounts where org_id = v_org
-    and account_type = 'asset' and not is_group limit 1;
+    and account_type = 'asset' and not is_group
+    and account_subtype not in ('accounts_receivable', 'accounts_payable')
+   order by code limit 1;
   select id into v_cr from public.accounts where org_id = v_org
     and account_type = 'revenue' and not is_group limit 1;
   insert into public.recurring_journals
