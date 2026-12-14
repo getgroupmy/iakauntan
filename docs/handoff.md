@@ -6526,6 +6526,14 @@ page and renumbering would quietly break the reference.
     built, hash `aa08d801` together (`revalue_foreign_balances`
     `aae3f848`, `report_ar_aging` `6999ed6d`, `report_ap_aging`
     `21c15fc3`). Dart floor 6772, the one new test.
+
+    **Applied, and read back.** Run 49281967027 on `5e876d7` was green
+    and applied it. In production, read-only: `revalue_foreign_balances`
+    `aae3f848`, `report_ar_aging` `6999ed6d`, `report_ap_aging`
+    `21c15fc3` -- `aa08d801` together, the local value; all three
+    definers, executable by `authenticated` as before. No revaluation in
+    production yet. The same run counted `6772 Dart tests ran (floor
+    6772)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
