@@ -6626,6 +6626,15 @@ page and renumbering would quietly break the reference.
     dates green on the new file and the three it touched. The function
     hashes `a6ecd20b` on the cluster that run built; seven triggers. Dart
     floor 6774.
+
+    **Applied, and read back.** Run 49322647833 on `91e878e` was green
+    and applied it. In production, read-only:
+    `app.a_base_currency_document_is_at_one()` hashes `a6ecd20b`, the
+    local value; a definer, not executable by `authenticated`. The
+    trigger `within_its_own_currency_a_document_is_at_one` is on all
+    seven tables, and no row on any of them is in its company's own
+    currency at a rate other than 1. The same run counted `6774 Dart
+    tests ran (floor 6774)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
