@@ -8,6 +8,11 @@
 #       supabase/tests/fx_shapes.sql \
 #       supabase/tests/mutants/fx_revaluation.py
 #
+# AND SINCE 0949, "RINGGIT invoices are retranslated too" is EQUIVALENT:
+# the one row it could ever move was a ringgit document carrying a stray
+# rate, which 0949 refuses at the table; a ringgit row at one is
+# restated at one. `fx_shapes.sql` section 7 asserts the refusal now.
+#
 # AGAIN, 14 December, against 0948 (the items are the aged listings'
 # foreign rows on the day). Ten mutants of the old item query are gone
 # from this file, each replaced by a line saying where it is swept now:

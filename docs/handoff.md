@@ -6579,6 +6579,53 @@ page and renumbering would quietly break the reference.
     `9019843d`, `fx_revaluation_preview` `67795b2d` -- `ae678bd3`
     together, the local value; both definers, executable by
     `authenticated` as before.
+
+217. ~~A document in the company's own currency could carry another
+    rate, and posted at it.~~ **Raised and answered 14 December**
+    ("Refuse it, and fix the race"), found because `fx_shapes.sql` kept
+    a ringgit invoice at 4.50 to make the revaluation's currency filter
+    observable, with a comment saying posting never reads a base-currency
+    document's rate. It does: `app.post_sales_document_internal` takes
+    `coalesce(exchange_rate, 1)` without asking the currency. Measured
+    locally as the owner with `authenticated`: a ringgit invoice of
+    RM1,000 saved at 4.50 and posted -- RM4,500 to the receivable and
+    RM4,500 of revenue. The editor could make one: `_resolveRate` landed
+    a dollar rate whenever the lookup answered, so dollars and back
+    before it returned left 4.50 on the ringgit bill; any direct write
+    or import could set any rate. Production on 14 December: none, on
+    sales, purchase, receipts or payments.
+
+    `0949` adds `app.a_base_currency_document_is_at_one` on the seven
+    tables that post at their own rate -- sales and purchase documents,
+    receipts, payments, deposits, expenses, withholding certificates --
+    `BEFORE INSERT OR UPDATE OF currency, exchange_rate, org_id`, named
+    `within_its_own_currency_a_document_is_at_one` so it fires LAST: the
+    first name, `a_base_currency_...`, answered before
+    `refuse_posted_change` and `a_posted_expense_is_kept`, and
+    `posted_document_is_frozen.sql` and `posted_expense_kept.sql` -- which
+    prove a POSTED rate is frozen by rewriting a ringgit document's --
+    heard the wrong refusal. Renamed before it was pushed; neither test
+    changed. The editor numbers its rate questions and drops an answer
+    to any but the last (`document_editor.dart`); the line that also
+    cleared the "Looking up the rate" flag in the ringgit branch was
+    taken out again as unobservable -- that flag is shown only for a
+    foreign currency, and every foreign lookup sets and clears it.
+
+    New `a_document_in_the_companys_own_currency_is_at_one.sql` (14), a
+    company whose own currency is SGD among them; 4 of 4 mutants killed
+    with a control (a rate below one and the Singapore company are there
+    because "above one only" and "ringgit for all" lived without them).
+    New `a_ringgit_document_keeps_a_rate_of_one_test.dart` (2): a late
+    dollar answer does not land on ringgit, and a late failure does not
+    say so; `scripts/mutate.py` 2 of 2 with a control. Not asserted: the
+    `finally` that leaves the "Looking up" text to the newest lookup --
+    seeing it needs two foreign lookups in flight, and it is a label.
+    `fx_shapes.sql` 7 asserts the refusal where it built the stray row,
+    which makes `fx_revaluation.py`'s "RINGGIT invoices are retranslated"
+    EQUIVALENT now. Whole suite 530 files / 19259; the eight default
+    dates green on the new file and the three it touched. The function
+    hashes `a6ecd20b` on the cluster that run built; seven triggers. Dart
+    floor 6774.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

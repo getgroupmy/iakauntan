@@ -2375,6 +2375,11 @@ Stated plainly so nothing here is mistaken for finished:
   listings say, rather than today's balances -- so a month closed late
   after the money came in is still restated, a credit note is a credit,
   and foreign cash not yet applied is restated too
+- A document in the company's own currency is at a rate of one, since
+  `0949`: posting multiplies by the rate whatever the currency, so a
+  ringgit invoice of RM1,000 saved at 4.50 posted RM4,500; every table
+  that posts at its own rate now refuses it, and the editor no longer
+  lands a late dollar rate on a document switched back to ringgit
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

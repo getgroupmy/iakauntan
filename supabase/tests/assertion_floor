@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19243
+19257
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2653,3 +2653,14 @@
 # day, which is what was owed at the day's rate; and the preview said
 # so before it was posted, restating what the listing books).
 # Whole suite 19245 here.
+#
+# 19243 -> 19257, 14 December: 0949's
+# a_document_in_the_companys_own_currency_is_at_one.sql (14: a ringgit
+# invoice is not saved at 4.50, one at 1 is, nor at a rate below one,
+# nor changed to 4.50 afterwards; a dollar invoice at 4.50 is saved but
+# not switched to ringgit keeping the dollar rate; in a Singapore
+# company a Singapore-dollar invoice is held to one while a ringgit one
+# is foreign there; and a ringgit bill, receipt, payment, deposit,
+# expense and withholding certificate each refused at 4.50).
+# fx_shapes.sql traded its stray-rate fixture for a refusal, one for
+# one. Whole suite 19259 here.

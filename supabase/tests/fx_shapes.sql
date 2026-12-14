@@ -734,7 +734,6 @@ declare
   v_org   uuid;
   v_cust  uuid;
   v_supp  uuid;
-  v_stray uuid;
   v_paid  uuid;
   v_live  uuid;
   v_bill_a uuid;
@@ -750,19 +749,18 @@ begin
   select id into v_ar from public.accounts
    where org_id = v_org and code = '1210';
 
-  -- MUTANT: `d.currency <> v_base` dropped.
-  --
-  -- NOTHING NORMALISES THE RATE ON A BASE-CURRENCY DOCUMENT. An invoice
-  -- in ringgit will happily carry an exchange rate of 4.50 -- posting
-  -- does not object, because for a base-currency document the rate is
-  -- never read. Except here: without the filter this invoice is
-  -- "revalued" from 4.50 to 1.00 and RM3,500 of loss appears from
-  -- nowhere. The filter is the only thing between a stray field and the
-  -- profit and loss account.
-  v_stray := pg_temp.fs_invoice(v_org, v_cust, 'INV-MYR', 1000, 'MYR', 4.50);
-  perform pg_temp.check_eq('a ringgit invoice really can carry a stray rate',
-    (select exchange_rate from public.sales_documents where id = v_stray),
-    4.50);
+  -- What stood here was a ringgit invoice carrying a stray rate of
+  -- 4.50, kept to show that the revaluation's currency filter was the
+  -- only thing between it and RM3,500 of invented loss. Its comment said
+  -- posting never reads a base-currency document's rate. It does: that
+  -- invoice posted RM4,500 for RM1,000. Since 0949 the row cannot be
+  -- written at all, so the filter is now EQUIVALENT -- a ringgit row is
+  -- restated at one from one -- and what is asserted is the refusal.
+  perform pg_temp.check_refused('a ringgit invoice cannot carry a stray rate',
+    format('select pg_temp.fs_invoice(%L, %L, %L, 1000, %L, 4.50)',
+           v_org, v_cust, 'INV-MYR', 'MYR'),
+    'This is in MYR, the company''s own currency, so its exchange rate is 1 and not 4.5.%',
+    '23514');
 
   -- A settled invoice has no exposure; its realised difference was
   -- booked when the money came. Settled by a receipt dated before the
