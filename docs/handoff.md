@@ -6358,6 +6358,16 @@ page and renumbering would quietly break the reference.
     local pass says nothing about a fixture whose answer depends on
     heap order. Look for `limit 1` without `order by` in anything a new
     refusal touches.
+
+    **Applied, and read back.** Run 49245805810 on `6d58bb8` was green
+    and applied it. In production, read-only:
+    `app.control_account_in(uuid,jsonb)` hashes `a74f2fc7`,
+    `app.a_recurring_journal_keeps_off_control_accounts()` `a21e8ccb`,
+    the five-argument `post_manual_journal` `ef3e7ba0` -- `eedcd330`
+    together, the local value. All three are definers; `authenticated`
+    may execute neither `app.` function. The trigger is on
+    `recurring_journals`, `BEFORE INSERT OR UPDATE OF template, org_id`,
+    and no template in production names a control account.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
