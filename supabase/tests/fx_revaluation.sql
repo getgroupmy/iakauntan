@@ -484,9 +484,17 @@ begin
   -- The one that counts.
   perform pg_temp.posted_usd_invoice(v_org, 1000, 4.70, date '2026-03-01');
 
-  -- Settled. What the writer leaves behind is a nil balance.
+  -- Settled, by a receipt dated before the as-at day. Since 0948 the
+  -- preview reads what the aged listing says was owed ON the day, which
+  -- is rebuilt from the settlements dated by then -- so "settled" has to
+  -- be a settlement, not a nil written into `balance_amount`.
   v_doc := pg_temp.posted_usd_invoice(v_org, 500, 4.70, date '2026-03-02');
-  update public.sales_documents set balance_amount = 0 where id = v_doc;
+  perform public.record_settlement(v_org, true,
+    (select contact_id from public.sales_documents where id = v_doc), 500,
+    date '2026-03-20',
+    jsonb_build_array(jsonb_build_object('document_id', v_doc, 'amount', 500)),
+    pg_temp.test_bank_account(v_org, 'Maybank USD', 'current', 'USD', 0, 0, '5005'),
+    null, null, 'TT', 0, 'USD', 4.70, null);
 
   -- Raised and never posted: not in the ledger to restate.
   insert into public.sales_documents

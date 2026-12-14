@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19235
+19243
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2643,3 +2643,13 @@
 # restated: fx_revaluation.sql (+2), fx_shapes.sql (+13, with a
 # revaluation from before 0947 written by hand) and
 # reversal_after_what_it_undoes.sql (+1). Whole suite 19237 here.
+#
+# 19235 -> 19243, 14 December: 0948's
+# a_revaluation_restates_what_was_owed_on_its_day.sql (8: a month closed
+# late restates what was owed on its day, not today; a credit note takes
+# off, so an invoice credited in full is not restated; cash on account
+# is restated, as a credit; a payable less its credit note, as owed on
+# the day; the aged receivables still add up to the receivable on the
+# day, which is what was owed at the day's rate; and the preview said
+# so before it was posted, restating what the listing books).
+# Whole suite 19245 here.

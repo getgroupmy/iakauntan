@@ -2371,6 +2371,10 @@ Stated plainly so nothing here is mistaken for finished:
   booked the same exchange difference again; a rerun now posts only the
   difference from its own day, and the aged listings carry the
   revaluation on that day, so they still add up to the control accounts
+- And it restates what was owed on its day, since `0948`: what the aged
+  listings say, rather than today's balances -- so a month closed late
+  after the money came in is still restated, a credit note is a credit,
+  and foreign cash not yet applied is restated too
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

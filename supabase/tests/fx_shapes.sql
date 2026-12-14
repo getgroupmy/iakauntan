@@ -173,6 +173,13 @@ end $$;
 -- open foreign invoice each -- so five of them had nothing on the other
 -- side. Each of the rows below is an ordinary row in an ordinary
 -- ledger, and each of them must be left where it is.
+--
+-- Since 0948 the revaluation reads the aged listings, so the conditions
+-- these rows stand for are the listings' -- void, deleted, unposted,
+-- dated after, settled by the day -- and their mutants are swept in
+-- `report_ar_aging.py` and `report_ap_aging.py`. The MUTANT notes below
+-- name the conditions as they were written before. The rows still say
+-- what the revaluation must leave alone, and are asserted here for it.
 -- =====================================================================
 do $$
 declare
@@ -202,13 +209,18 @@ begin
   -- purchase side the same row would be added at the wrong sign.
   perform pg_temp.fs_invoice(v_org, v_cust, 'INV-MYR', 50000, 'MYR', 1);
 
-  -- MUTANT: `d.balance_amount <> 0` dropped. A settled invoice has no
-  -- exposure left: the money came in at whatever rate it came in at, the
-  -- realised difference was booked then, and restating it now would book
-  -- the same movement twice.
+  -- A settled invoice has no exposure left: the money came in at
+  -- whatever rate it came in at, the realised difference was booked
+  -- then, and restating it now would book the same movement twice.
+  -- Since 0948 the items are what the aged listing says was owed on the
+  -- day, rebuilt from the settlements dated by then -- so this is
+  -- settled by a receipt in February, not by a nil written into
+  -- `balance_amount`, which the listing never reads.
   v_settled := pg_temp.fs_invoice(v_org, v_cust, 'INV-PAID', 8000);
-  update public.sales_documents set balance_amount = 0, paid_amount = 8000
-   where id = v_settled;
+  perform public.record_settlement(v_org, true, v_cust, 8000, date '2026-02-15',
+    jsonb_build_array(jsonb_build_object('document_id', v_settled, 'amount', 8000)),
+    pg_temp.test_bank_account(v_org, 'Maybank USD', 'current', 'USD', 0, 0, '8008'),
+    null, null, 'TT', 0, 'USD', 4.00, null);
 
   -- MUTANT: `d.gl_entry_id is not null` dropped. A draft invoice is not
   -- in the ledger, so there is nothing to restate.
@@ -752,11 +764,15 @@ begin
     (select exchange_rate from public.sales_documents where id = v_stray),
     4.50);
 
-  -- MUTANT: `d.balance_amount <> 0` dropped. A settled invoice has no
-  -- exposure; its realised difference was booked when the money came.
+  -- A settled invoice has no exposure; its realised difference was
+  -- booked when the money came. Settled by a receipt dated before the
+  -- day, which is what the aged listing -- and since 0948 the
+  -- revaluation -- reads; a nil in `balance_amount` is read by neither.
   v_paid := pg_temp.fs_invoice(v_org, v_cust, 'INV-PAID', 8000);
-  update public.sales_documents set balance_amount = 0, paid_amount = 8000
-   where id = v_paid;
+  perform public.record_settlement(v_org, true, v_cust, 8000, date '2026-02-15',
+    jsonb_build_array(jsonb_build_object('document_id', v_paid, 'amount', 8000)),
+    pg_temp.test_bank_account(v_org, 'Maybank USD', 'current', 'USD', 0, 0, '8009'),
+    null, null, 'TT', 0, 'USD', 4.00, null);
 
   v_live := pg_temp.fs_invoice(v_org, v_cust, 'INV-LIVE', 1000);
 

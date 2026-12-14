@@ -6534,6 +6534,45 @@ page and renumbering would quietly break the reference.
     definers, executable by `authenticated` as before. No revaluation in
     production yet. The same run counted `6772 Dart tests ran (floor
     6772)`.
+
+216. ~~A revaluation restated today's balances, gave a credit note an
+    invoice's sign, and never restated cash on account.~~ **Raised and
+    answered 14 December** ("Measure from the aged listing"), found
+    reading 0947's item query again. `revalue_foreign_balances` and
+    `fx_revaluation_preview` read each foreign document's
+    `balance_amount` -- owed TODAY -- with every sales document signed as
+    an invoice. Measured locally as the owner with `authenticated`:
+    March closed on 20 April after a 15 April payment -- nothing posted,
+    though USD10,000 was owed on 31 March (March's balance sheet and P&L
+    missed RM5,000 that April booked as realised); USD12,000 invoiced
+    and USD2,000 credited, 4.70 -> 4.20 -- -RM7,000 where -RM5,000 was
+    right; foreign cash on account never restated. Production: no
+    foreign-currency document.
+
+    `0948` restates both functions with only their item queries
+    replaced: each now reads `report_ar_aging` / `report_ap_aging` at the
+    as-at day and restates their foreign-currency rows, booked at
+    `base_outstanding` -- the figure the listings foot to the control
+    accounts with. 0947's revaluation line is in the base currency and
+    drops out with the ringgit rows. Anyone who may post (owner, admin,
+    accountant) is staff, which is the listings' own gate.
+
+    New `a_revaluation_restates_what_was_owed_on_its_day.sql` (8), one
+    party per shape -- the late close, the credit note, cash on account,
+    a payable less its credit note and part-paid in April; 9 of 9
+    mutants killed with a control (the April payment is there because a
+    payables-read-today mutant lived without it; two markers were first
+    refused by the harness for appearing in the original text). Two
+    fixtures "settled" an invoice by writing `balance_amount = 0` -- the
+    listing never reads that column -- and now settle through
+    `record_settlement`. `fx_revaluation.py`: ten mutants of the old item
+    query are retired with a line each saying where they are swept now
+    (the aging files), three re-anchored; 21 of 23 across six files, the
+    same two equivalent. Whole suite 529 files / 19245; the eight
+    default dates green on the five revaluation files. The two
+    functions, on the cluster that whole-suite run built, hash
+    `ae678bd3` together (`revalue_foreign_balances` `9019843d`,
+    `fx_revaluation_preview` `67795b2d`).
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

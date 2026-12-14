@@ -8,6 +8,16 @@
 #       supabase/tests/fx_shapes.sql \
 #       supabase/tests/mutants/fx_revaluation.py
 #
+# AGAIN, 14 December, against 0948 (the items are the aged listings'
+# foreign rows on the day). Ten mutants of the old item query are gone
+# from this file, each replaced by a line saying where it is swept now:
+# which documents count, and what was settled by when, is the listings'
+# business. Three were re-anchored on the new text -- the ringgit filter,
+# the closing rate, the nil-difference `having`. Across fx_shapes.sql,
+# fx_revaluation.sql, exchange_rate_feed.sql, reversal.sql and the 0947
+# and 0948 files: 21 of 23 killed, the same two equivalent, the control
+# alive.
+#
 # RE-RUN, 14 December, against 0947 (a revaluation is undone the next
 # day; a run posts only the difference from what stands on its day):
 # across fx_shapes.sql, fx_revaluation.sql, exchange_rate_feed.sql,
@@ -167,17 +177,13 @@ m("the contact's OWN payable account is ignored for the chart's 2110",
 
 m("RINGGIT invoices are retranslated too",
   "revalue_foreign_balances",
-  "       where d.org_id = p_org_id and d.currency <> v_base\n"
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "       where d.org_id = p_org_id\n"
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'  -- base currency no longer excluded\n"
-  "      union all",
-  "-- base currency no longer excluded")
+  "        from public.report_ar_aging(p_org_id, p_as_at) g  -- 0948\n"
+  "        join public.contacts c on c.id = g.contact_id  -- 0948\n"
+  "       where g.currency <> v_base  -- 0948\n",
+  "        from public.report_ar_aging(p_org_id, p_as_at) g  -- 0948\n"
+  "        join public.contacts c on c.id = g.contact_id  -- 0948\n"
+  "       where true  -- sales currency filter dropped\n",
+  "-- sales currency filter dropped")
 
 # TWO MUTANTS, and until 5 October there was one. This function has
 # symmetric SALES and PURCHASE blocks whose `where` clauses are
@@ -194,109 +200,43 @@ m("RINGGIT invoices are retranslated too",
 #
 # The anchors now carry the line that distinguishes them -- the table
 # each block reads.
-m("ANOTHER COMPANY's INVOICES are retranslated",
-  "revalue_foreign_balances",
-  "        from public.sales_documents d\n"
-  "        join public.contacts c on c.id = d.contact_id\n"
-  "       where d.org_id = p_org_id and d.currency <> v_base",
-  "        from public.sales_documents d\n"
-  "        join public.contacts c on c.id = d.contact_id\n"
-  "       where d.currency <> v_base  -- sales org scope dropped",
-  "-- sales org scope dropped")
+# 0948 moved this one: "ANOTHER COMPANY's INVOICES are retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see another company's documents are listed (report_ar_aging.py).
 
 
-m("an invoice dated the valuation day ITSELF is left out",
-  "revalue_foreign_balances",
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "         and d.balance_amount <> 0 and d.doc_date < p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'  -- sales date boundary narrowed\n"
-  "      union all",
-  "-- sales date boundary narrowed")
+# 0948 moved this one: "an invoice dated the valuation day ITSELF is left out" -- which documents count and at what
+# booked rate is the aged listings' business now; see the as-at boundary (report_ar_aging.py).
 
-m("an invoice dated AFTER the valuation day is retranslated",
-  "revalue_foreign_balances",
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "         and d.balance_amount <> 0\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'  -- sales date no longer checked\n"
-  "      union all",
-  "-- sales date no longer checked")
+# 0948 moved this one: "an invoice dated AFTER the valuation day is retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see a document dated after the as-at day (report_ar_aging.py).
 
-m("a DELETED invoice is retranslated",
-  "revalue_foreign_balances",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "         and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'  -- sales deleted_at dropped\n"
-  "      union all",
-  "-- sales deleted_at dropped")
+# 0948 moved this one: "a DELETED invoice is retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see a deleted document is listed (report_ar_aging.py).
 
-m("an UNPOSTED invoice is retranslated, against a ledger it never reached",
-  "revalue_foreign_balances",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "         and d.deleted_at is null\n"
-  "         and d.status <> 'void'  -- sales posted check dropped\n"
-  "      union all",
-  "-- sales posted check dropped")
+# 0948 moved this one: "an UNPOSTED invoice is retranslated, against a ledger it never reached" -- which documents count and at what
+# booked rate is the aged listings' business now; see a document never posted is listed (report_ar_aging.py).
 
-m("a VOID invoice is retranslated",
-  "revalue_foreign_balances",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n"
-  "      union all",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "      union all  -- sales void check dropped",
-  "-- sales void check dropped")
+# 0948 moved this one: "a VOID invoice is retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see a void invoice is listed (report_ar_aging.py).
 
-m("a PAYABLE is signed like a receivable, so its gain reads as a loss",
-  "revalue_foreign_balances",
-  "             -d.balance_amount, coalesce(d.exchange_rate, 1)",
-  "             d.balance_amount, coalesce(d.exchange_rate, 1)"
-  "  -- payable sign dropped",
-  "-- payable sign dropped")
+# 0948 moved this one: "a PAYABLE is signed like a receivable, so its gain reads as a loss" -- which documents count and at what
+# booked rate is the aged listings' business now; see a payable signed as a receivable (a_revaluation_restates_what_was_owed_on_its_day.py).
 
-m("a VOID bill is retranslated",
-  "revalue_foreign_balances",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n    )",
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n    )"
-  "  -- purchase void check dropped",
-  "-- purchase void check dropped")
+# 0948 moved this one: "a VOID bill is retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see a void bill is listed (report_ap_aging.py).
 
-m("ANOTHER COMPANY's bills are retranslated",
-  "revalue_foreign_balances",
-  "       where d.org_id = p_org_id and d.currency <> v_base\n"
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'\n    )",
-  "       where d.currency <> v_base\n"
-  "         and d.balance_amount <> 0 and d.doc_date <= p_as_at\n"
-  "         and d.deleted_at is null and d.gl_entry_id is not null\n"
-  "         and d.status <> 'void'  -- purchase org scope dropped\n    )",
-  "-- purchase org scope dropped")
+# 0948 moved this one: "ANOTHER COMPANY's bills are retranslated" -- which documents count and at what
+# booked rate is the aged listings' business now; see another company's documents are listed (report_ap_aging.py).
 
-m("the rate the document was BOOKED at is taken as one",
-  "revalue_foreign_balances",
-  "             d.balance_amount as amount, coalesce(d.exchange_rate, 1) as rate",
-  "             d.balance_amount as amount, 1 as rate  -- booked rate ignored",
-  "-- booked rate ignored")
+# 0948 moved this one: "the rate the document was BOOKED at is taken as one" -- which documents count and at what
+# booked rate is the aged listings' business now; see the ringgit column ignores the exchange rate (report_ar_aging.py, report_ap_aging.py).
 
 m("the balance is retranslated at the rate it was booked at",
   "revalue_foreign_balances",
-  "           round(sum(i.amount * app.exchange_rate_for(p_org_id, i.currency, p_as_at))\n"
-  "               - sum(i.amount * i.rate), 2) as diff",
-  "           round(sum(i.amount * i.rate)\n"
-  "               - sum(i.amount * i.rate), 2) as diff  -- closing rate ignored",
+  "           round(sum(i.amount * app.exchange_rate_for(p_org_id, i.currency, p_as_at)), 2)  -- 0948\n"
+  "             - sum(i.booked) as diff  -- 0948\n",
+  "           sum(i.booked)  -- closing rate ignored\n"
+  "             - sum(i.booked) as diff  -- 0948\n",
   "-- closing rate ignored")
 
 m("the balances of two CONTACTS are netted into one line",
@@ -313,9 +253,9 @@ m("two CURRENCIES are netted into one line",
 
 m("a balance whose rate has not moved gets a line of nothing",
   "revalue_foreign_balances",
-  "    having round(sum(i.amount * app.exchange_rate_for(p_org_id, i.currency, p_as_at))\n"
-  "              - sum(i.amount * i.rate), 2) <> 0",
-  "    having true  -- nil difference lines kept",
+  "    having round(sum(i.amount * app.exchange_rate_for(p_org_id, i.currency, p_as_at)), 2)  -- 0948\n"
+  "             - sum(i.booked) <> 0  -- 0948\n",
+  "    having true  -- nil difference lines kept\n",
   "-- nil difference lines kept")
 
 m("a gain is CREDITED to the receivable, so the debtor shrinks",
