@@ -162,6 +162,15 @@ VERDICTS: dict[str, str] = {
         "natural:app.forecast_wanted subtracts quantity_on_draft_order, so "
         "the first call's draft order makes the second want nothing -- "
         "measured as one order, then still one",
+    # Credited until 0943 as "guarded", by the "has already been reversed"
+    # in `reverse_gl_entry` one level down; 0943 moved that refusal into
+    # `app.reverse_gl_entry_internal`, a level further. The real reason a
+    # repeat is safe is its own: it reverses the standing revaluation
+    # before posting its own, so a second run leaves one standing, as the
+    # first did.
+    "revalue_foreign_balances":
+        "natural:it reverses the standing fx_revaluation before posting a "
+        "new one, so a repeat leaves exactly one revaluation standing",
     # Two repeat on purpose.
     "next_document_number":
         "repeats:handing out the next number is the whole function, and "

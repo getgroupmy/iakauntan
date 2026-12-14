@@ -2348,6 +2348,11 @@ Stated plainly so nothing here is mistaken for finished:
   went back to completed -- a draft, a sales order, a draft bill or
   a purchase order. Every writer is now refused that, on the
   allocation itself
+- A document's journal is undone with the document, since `0943`.
+  Reversing an invoice's, bill's, receipt's or payment's journal from
+  the journal screen moved the ledger and left the document as it
+  was. Those journals are refused there now, naming the document and
+  how to undo it
 - ~~E-mail delivery of anything.~~ Built and deployed: documents send
   through Resend, overdue invoices are chased on a schedule, and every
   send is logged per document. What is left is not code — a provider

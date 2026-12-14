@@ -6219,6 +6219,51 @@ page and renumbering would quietly break the reference.
     function hashes `23def974`, a definer `authenticated` cannot call,
     BEFORE INSERT OR UPDATE on `payment_allocations`, as here. The same
     run counted `6767 Dart tests ran (floor 6767)`.
+211. ~~A document's journal could be reversed on its own.~~ **Raised
+    and answered 14 December** ("Refuse a document's journal"), found
+    asking what undoes a receipt. `reverse_gl_entry`, which the journal
+    screen calls, reversed any posted journal. Measured locally as the
+    owner with `authenticated`: an invoice's reversed directly left it
+    posted with RM1000 owed and the receivable RM1000 lower; a receipt's
+    left the invoice it paid completed while the receivable owed its
+    RM500 again. Production on 14 December: its one reversal is a bank
+    transaction's. `0943` renames the reverser to
+    `app.reverse_gl_entry_internal`, closed to the client, and makes
+    `public.reverse_gl_entry` refuse a journal a sales or purchase
+    document, receipt or payment posted -- naming it, and saying void it
+    or credit it, or record the money going the other way -- before
+    handing the rest on. `void_sales_document` is restated with only its
+    three reversals, marked 0943, going through the internal one. The
+    other six that reverse on purpose (contra, deposit, post-dated
+    cheque, bank transfer, bank line, revaluation) reverse journals no
+    such document posted and still call the public one, unchanged -- so
+    the question's "the eight call an internal reverser" became one
+    restatement, not seven, for the same behaviour. `reversal.sql`'s
+    journal standing for a sale now goes through the internal reverser
+    whose copying it tests; `reversal_after_what_it_undoes.sql`'s
+    by-hand date rule is shown on a journal written by hand. New
+    `a_documents_journal_is_undone_with_the_document.sql` (12
+    assertions, failing before the migration at "an invoice's journal is
+    not reversed on its own: it was not refused at all"); 7 / 7 mutants
+    killed, a control surviving. The earlier sweeps re-run on 0943's
+    text, the reverser's moved to its new name: `reverse_gl_entry.py`'s
+    34 left two alive -- a journal that does not exist, and anybody
+    reversing -- because the public door's own checks now refuse first;
+    two assertions calling the reverser beneath directly kill both.
+    0930's 9, 0888's 4, and every sweep of `void_sales_document` (0770,
+    0803, 0888, 0934, 0936, 0937, 0938 and the superseded pair), all
+    killed. The suite's `check_write_idempotency.py` then found
+    `revalue_foreign_balances` undecided: it had been credited as
+    guarded by the "already been reversed" one level down, which 0943
+    moved a level further; it carries a `natural:` verdict now, for the
+    reason it is really safe to repeat -- it reverses the standing
+    revaluation before posting its own. Whole suite 524 files / 19171;
+    the eight default dates green on this file, `reversal.sql`,
+    `reversal_after_what_it_undoes.sql`, `void_an_invoice.sql` and
+    `a_reversal_reverses_all_of_a_line.sql`. Locally the three functions
+    hash `60420b56` together. Not here: a contra's, deposit's or post-dated
+    cheque's journal is still reversible by hand, and none of those has
+    been measured.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

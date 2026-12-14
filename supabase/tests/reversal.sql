@@ -397,7 +397,11 @@ begin
     'Sale to Overseas Bhd', 'sales_documents', v_src, 'INV-OS-1', 'USD', 4.2);
   select entry_no into v_no from public.gl_entries where id = v_e;
 
-  v_r := public.reverse_gl_entry(v_e, date '2026-03-02');
+  -- Since 0943 a journal a sales document posted is reversed only by
+  -- undoing the document; this one stands for one, and what is under
+  -- test -- what a reversal carries across -- is the reverser beneath,
+  -- `app.reverse_gl_entry_internal`, which the voids call.
+  v_r := app.reverse_gl_entry_internal(v_e, date '2026-03-02');
 
   -- MUTANT: `v_entry.source` -> `'manual'`. A reversal of a sale is
   -- still a sale; filed as a manual journal it drops out of every
@@ -475,7 +479,7 @@ begin
   -- this is what it defends.
   update public.gl_entries set status = 'void' where id = v_r;
   perform pg_temp.check_true('a VOIDED reversal does not lock the original',
-    public.reverse_gl_entry(v_e, date '2026-03-04') is not null);
+    app.reverse_gl_entry_internal(v_e, date '2026-03-04') is not null);
 
   perform pg_temp.sign_out();
 end $$;

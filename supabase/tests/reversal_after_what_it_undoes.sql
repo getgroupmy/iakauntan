@@ -19,7 +19,7 @@ begin;
 
 create temporary table t_rv (org uuid, accountant uuid, both_c uuid, bank uuid,
   item uuid, inv_today uuid, inv_ahead uuid, inv_past uuid, deposit uuid,
-  contra uuid, inv_usd uuid);
+  contra uuid, inv_usd uuid, manual uuid);
 grant select on t_rv to authenticated;
 
 -- The day a document's journal was reversed on, or 'none'.
@@ -91,6 +91,13 @@ begin
          (r.org, 'USD', 'MYR', 4.50, pg_temp.today(), 'manual');
   r.inv_usd := pg_temp.rv_invoice(r.org, 'INV-USD', pg_temp.today() - 15, r.both_c,
                  r.item, 100, 'USD', 4.00);
+  -- A journal written by hand, for the rule a reversal by hand meets:
+  -- since 0943 an invoice's own is reversed only by voiding the invoice.
+  r.manual := public.create_gl_entry(r.org, pg_temp.today(), 'manual'::app.journal_source,
+    jsonb_build_array(
+      jsonb_build_object('account_id', (select id from public.accounts where org_id = r.org and code = '1210'), 'debit', 50, 'credit', 0),
+      jsonb_build_object('account_id', (select id from public.accounts where org_id = r.org and code = '4100'), 'debit', 0, 'credit', 50)),
+    'Pembetulan');
   insert into t_rv select r.*;
 end $$;
 
@@ -101,7 +108,7 @@ do $$
 declare d t_rv; v_je uuid; v_rev uuid;
 begin
   select * into d from t_rv;
-  select gl_entry_id into v_je from public.sales_documents where id = d.inv_today;
+  v_je := d.manual;
 
   -- -------------------------------------------------------------------
   -- By hand: not before the journal

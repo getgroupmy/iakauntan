@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19157
+19169
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2584,3 +2584,14 @@
 # writer an allocation is not moved on to a void invoice, while one that
 # keeps its document is not asked again).
 # Whole suite 19159 here on 13 December.
+#
+# 19157 -> 19169, 14 December: 0943's
+# a_documents_journal_is_undone_with_the_document.sql (12: an invoice's
+# journal is not reversed on its own, naming it, and the invoice and
+# the receivable still agree; nor a credit note's, a bill's, a
+# receipt's -- what it paid still paid, the receivable saying so -- nor
+# a payment's; a journal written by hand is reversed; voiding still
+# reverses the document's journal; the reverser beneath is not the
+# client's, and keeps its own guards -- a journal that does not exist,
+# somebody who may not post).
+# Whole suite 19171 here on 14 December.
