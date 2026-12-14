@@ -6441,6 +6441,21 @@ page and renumbering would quietly break the reference.
     Flutter was not in this container after a worker restart; 3.47.4,
     CI's version, was fetched from Google's release bucket and checked
     against the SHA-256 the release index gives.
+
+    **Applied, and read back.** Run 49267995737 on `ff89868` was green
+    and applied it. In production, read-only:
+    `app.validate_journal_rows` hashes `d9541a0f`, `post_bank_transaction`
+    `824f7ad0`, `app.a_bank_rule_keeps_off_control_accounts()`
+    `8f23bcc6` -- `f5bec6d8` together, the local value. The trigger is
+    on `bank_rules`, `BEFORE INSERT OR UPDATE OF account_id`;
+    `authenticated` may not execute its function. The validator is
+    still not a definer and still executable by `authenticated`, as it
+    was before: `create or replace` keeps a function's grants, and a
+    stable validator that reads only the caller's own chart needs no
+    more. No statement line in production is posted to a control
+    account and no bank rule names one. The same run counted
+    `6771 Dart tests ran (floor 6767)` -- the four new ones -- and the
+    floor is 6771 now, read off that log as the floor file asks.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
