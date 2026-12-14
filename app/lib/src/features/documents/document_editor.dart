@@ -123,6 +123,12 @@ class _DocumentEditorState extends ConsumerState<DocumentEditor> {
   bool _rateOverridden = false;
   bool _resolvingRate = false;
 
+  /// Which rate question was asked last. A lookup that answers after a
+  /// newer one was asked -- the currency switched back to ringgit, or
+  /// the date moved -- is an answer to a question nobody is asking any
+  /// more, and landing it put a dollar rate on a ringgit invoice (0949).
+  int _rateAsked = 0;
+
   /// The table was asked and had nothing for this currency and date.
   bool _rateMissing = false;
 
@@ -572,6 +578,7 @@ class _DocumentEditorState extends ConsumerState<DocumentEditor> {
   /// than working one out, so what the form shows before saving and what
   /// posts afterwards cannot disagree.
   Future<void> _resolveRate() async {
+    final asked = ++_rateAsked;
     if (!_isForeign) {
       setState(() {
         _exchangeRate = 1;
@@ -587,7 +594,7 @@ class _DocumentEditorState extends ConsumerState<DocumentEditor> {
     setState(() => _resolvingRate = true);
     try {
       final rate = await repo.exchangeRateFor(_currency, _docDate);
-      if (!mounted) return;
+      if (!mounted || asked != _rateAsked) return;
       setState(() {
         _rateMissing = rate == null;
         if (rate != null) {
@@ -603,12 +610,14 @@ class _DocumentEditorState extends ConsumerState<DocumentEditor> {
       // Cleared rather than left as it was. A lookup for euros that
       // fails must not leave the rate for dollars sitting in the field
       // where it would be saved as the euro rate.
-      if (mounted) {
+      if (mounted && asked == _rateAsked) {
         setState(() => _exchangeRate = null);
         _toast('Could not read the exchange rate: ${errorText(e)}', error: true);
       }
     } finally {
-      if (mounted) setState(() => _resolvingRate = false);
+      if (mounted && asked == _rateAsked) {
+        setState(() => _resolvingRate = false);
+      }
     }
   }
 
