@@ -6300,6 +6300,12 @@ page and renumbering would quietly break the reference.
     Whole suite 525 files / 19180; the eight default dates green on
     this file, `contra.sql`, `deposits.sql`, `post_dated_cheques.sql`
     and 0943's. Locally the four functions hash `6672d3dd` together.
+    **Applied, and read back** (14 December, read-only, after run
+    49238416944 on `eab1302` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the four
+    hash `c70a3b71` (`reverse_gl_entry`), `659d5440` (`void_contra`),
+    `448b42d7` (`void_deposit`) and `07b49f4c` (`cancel_pdc`), together
+    `6672d3dd`, all definers, as here. The same run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
