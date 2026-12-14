@@ -6261,7 +6261,17 @@ page and renumbering would quietly break the reference.
     the eight default dates green on this file, `reversal.sql`,
     `reversal_after_what_it_undoes.sql`, `void_an_invoice.sql` and
     `a_reversal_reverses_all_of_a_line.sql`. Locally the three functions
-    hash `60420b56` together. Not here: a contra's, deposit's or post-dated
+    hash `60420b56` together.
+    **Applied, and read back** (14 December, read-only, after run
+    49226759529 on `22f2934` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    three functions hash `c2f54584` (the reverser beneath), `edd70653`
+    (the public one) and `7b65b00c` (`void_sales_document`), together
+    `469a9d7f`, all definers, `authenticated` able to call the public
+    one and not the one beneath. **The `60420b56` above is wrong**: it
+    was taken from a cluster just through eleven mutation sweeps, and
+    the committed migration, applied fresh here, hashes `469a9d7f` as
+    production does. The same run counted `6767 Dart tests ran (floor 6767)`. Not here: a contra's, deposit's or post-dated
     cheque's journal is still reversible by hand, and none of those has
     been measured.
 And four things that are **known-unverified and must be described that
