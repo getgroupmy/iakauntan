@@ -6213,6 +6213,12 @@ page and renumbering would quietly break the reference.
     Whole suite 523 files / 19159; the eight default dates green on
     this file and the six. Locally the function hashes `23def974`. With
     it, item 208's quotation mutant is equivalent at last.
+    **Applied, and read back** (13 December, read-only, after run
+    49135275088 on `5c89f53` had applied the migrations, its three
+    deploy jobs present, green first time, Android included): the
+    function hashes `23def974`, a definer `authenticated` cannot call,
+    BEFORE INSERT OR UPDATE on `payment_allocations`, as here. The same
+    run counted `6767 Dart tests ran (floor 6767)`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
