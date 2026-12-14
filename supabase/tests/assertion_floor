@@ -968,7 +968,7 @@
 # set-off, a deposit and a cheque as payment of service tax (5).
 # Measured:
 # `all SQL assertions passed (386 files, 15066 assertions executed)`.
-19203
+19235
 #
 # 15066 -> 15200, 6 October: the rest of 0739's functions and the
 # statutory dates, rule by rule -- bank transfers, sales by person, the
@@ -2627,3 +2627,19 @@
 # account posts as before; a bank rule does not name the receivable
 # nor a customer's receivable of its own, one naming another account
 # is kept, and is not changed to name the payable afterwards).
+#
+# 19203 -> 19235, 14 December: 0947's
+# a_revaluation_is_undone_the_next_day.sql (16: a revaluation is
+# reversed on the day after its own; on the day the receivable is
+# restated and the aged receivables add up to it through a revaluation
+# line for the customer, and the aged payables add up to the payable,
+# restated too; the day after the listing carries no revaluation and
+# still adds up; a rerun at the same rates posts nothing, a corrected
+# rate posts the difference alone and is undone the next day as well;
+# after the customer pays, the exchange loss is counted once and the
+# customer is at nothing; a revaluation whose next day has no open
+# period is refused, nor one whose next day is closed, and neither
+# posts) and 16 more in the files whose revaluation assertions 0947
+# restated: fx_revaluation.sql (+2), fx_shapes.sql (+13, with a
+# revaluation from before 0947 written by hand) and
+# reversal_after_what_it_undoes.sql (+1). Whole suite 19237 here.

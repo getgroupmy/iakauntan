@@ -465,7 +465,8 @@ const _agingBuckets = <String, String>{
 /// What a line is, when it is not simply an invoice or a bill. Left
 /// blank for those two so the common row stays uncluttered.
 String _agedKind(String kind) => switch (kind) {
-  'invoice' || 'bill' => '',
+  // A revaluation line (`0947`) is named 'Revaluation' already.
+  'invoice' || 'bill' || 'revaluation' => '',
   'credit_note' || 'purchase_credit_note' => 'credit note',
   'debit_note' || 'purchase_debit_note' => 'debit note',
   'refund_note' => 'refund note',
@@ -571,11 +572,15 @@ ReportSpec agedBalanceSpec(
         ? 'Includes credit notes and receipts not yet applied, shown as '
               'negatives, so the total agrees with the receivables control '
               'account at this date. Amounts are in the base currency at the '
-              'rate each document was posted at.'
+              'rate each document was posted at; on the day of a '
+              'foreign-exchange revaluation a revaluation line for each '
+              'customer carries it, and it is undone the next day.'
         : 'Includes credit notes and payments not yet applied, shown as '
               'negatives, so the total agrees with the payables control '
               'account at this date. Amounts are in the base currency at the '
-              'rate each document was posted at.',
+              'rate each document was posted at; on the day of a '
+              'foreign-exchange revaluation a revaluation line for each '
+              'supplier carries it, and it is undone the next day.',
   );
 }
 

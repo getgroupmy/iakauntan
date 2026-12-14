@@ -353,6 +353,23 @@ void main() {
       expect((summaryOf(spec).total!.last as MoneyCell).value, -200);
     });
 
+    test('a revaluation line reads as itself and nets into the total', () {
+      // `0947`: on the day of a foreign-exchange revaluation the listing
+      // carries it, one line per customer, so the total still agrees
+      // with the control account -- RM47,000 booked, RM42,000 at the
+      // day's rate. The line has a name of its own and no kind after
+      // it: "Revaluation · revaluation" says the same thing twice.
+      final spec = agedBalanceSpec([
+        aged('Steady Bhd', 'INV-1', 'current', 47000),
+        aged('Steady Bhd', 'Revaluation', 'current', -5000,
+            kind: 'revaluation', due: null, days: 0),
+      ], asAt, receivable: true);
+
+      expect((summaryOf(spec).total!.last as MoneyCell).value, 42000);
+      final detail = spec.blocks.whereType<ReportGrid>().last;
+      expect((detail.rows.last[1] as TextCell).text, 'Revaluation');
+    });
+
     test('a credit is drawn as a negative rather than as a bare figure', () {
       // MoneyCell drops the sign unless it is asked to keep it, which on
       // this report turns money owed to a customer into money owed by

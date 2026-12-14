@@ -130,22 +130,37 @@ begin
   v_first  := public.revalue_foreign_balances(v_org, date '2026-03-31');
   v_second := public.revalue_foreign_balances(v_org, date '2026-03-31');
 
-  -- The second run contras the first rather than hiding it, so all
-  -- three journals stay on the page and the net below is what counts.
-  perform pg_temp.check_true('the first is contra-ed by the second',
+  -- Since 0947 a revaluation is undone the next day, so the first is
+  -- reversed on 1 April by its own reversal rather than by the second
+  -- run -- and the second run, at the same rates, finds the day already
+  -- right and posts nothing. Before 0947 it contra-ed the first and
+  -- posted again, three journals for one figure.
+  perform pg_temp.check_true('the first is undone the next day',
     (select status = 'posted' from public.gl_entries where id = v_first)
     and exists (select 1 from public.gl_entries r
-                 where r.reversed_entry_id = v_first and r.status = 'posted'));
+                 where r.reversed_entry_id = v_first and r.status = 'posted'
+                   and r.entry_date = date '2026-04-01'));
+  perform pg_temp.check_true('and a second run at the same rates posts nothing',
+    v_second is null);
 
-  -- Everything the revaluation has ever done to receivables, across all
-  -- three journals: the first, its reversal, and the second.
+  -- What the revaluation does to receivables ON 31 March, across every
+  -- journal of it dated by then.
   select coalesce(sum(l.credit) - sum(l.debit), 0) into v_standing
     from public.gl_lines l
     join public.gl_entries e on e.id = l.entry_id
    where e.org_id = v_org and e.source = 'fx_revaluation'
-     and l.account_id = v_ar;
+     and l.account_id = v_ar and e.entry_date <= date '2026-03-31';
 
-  perform pg_temp.check_eq('and the net adjustment is unchanged', v_standing, 5000);
+  perform pg_temp.check_eq('and the net adjustment on the day is unchanged', v_standing, 5000);
+
+  -- And nothing of it after: from 1 April the receivable is at the
+  -- booked rate again, which is what a receipt then measures from.
+  perform pg_temp.check_eq('with nothing left standing after it',
+    (select coalesce(sum(l.credit) - sum(l.debit), 0)
+       from public.gl_lines l
+       join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and e.source = 'fx_revaluation'
+        and l.account_id = v_ar), 0);
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -177,13 +192,15 @@ begin
     (select coalesce(sum(credit) - sum(debit), 0) from public.gl_lines
       where entry_id = v_second and account_id = v_gain), 2000);
 
+  -- On 30 April. Since 0947 March's revaluation was undone on 1 April
+  -- and April's is undone on 1 May, so the figure is the one ON the day.
   select coalesce(sum(l.debit) - sum(l.credit), 0) into v_standing
     from public.gl_lines l
     join public.gl_entries e on e.id = l.entry_id
    where e.org_id = v_org and e.source = 'fx_revaluation'
-     and l.account_id = v_ar;
+     and l.account_id = v_ar and e.entry_date <= date '2026-04-30';
 
-  perform pg_temp.check_eq('and receivables stand RM 2,000 higher overall',
+  perform pg_temp.check_eq('and receivables stand RM 2,000 higher on 30 April',
     v_standing, 2000);
 end $$;
 

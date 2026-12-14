@@ -8,6 +8,17 @@
 #       supabase/tests/aged_balances.sql \
 #       supabase/tests/mutants/report_ar_aging.py
 #
+# RE-RUN, 14 December, against 0947 (which adds a revaluation line per
+# customer): 41 killed and the same six equivalent across the same two
+# files, control alive. Four anchors had to move first and the harness
+# refused to run until they did: two ran across the end of the receipts
+# branch, where 0947 inserts its own, and two -- "a settled document is
+# still listed" and "a stranger reads the listing" -- still named
+# `app.is_org_member`, which the function stopped calling when the
+# listings became staff-only. Those two had been unrunnable since then;
+# with `app.is_staff_member` both die. 0947's own line is swept in
+# `a_revaluation_is_undone_the_next_day.py`.
+#
 # RESULT, 6 October, against 0747: 47 mutants and a control. 41
 # KILLED, 6 equivalent, control alive -- across aged_balances.sql and
 # aging_shapes.sql, which between them kill every one that can be.
@@ -154,8 +165,8 @@ m("another company's documents are listed",
 
 m("unapplied receipts are left off",
   "report_ar_aging",
-  "       and r.receipt_date <= p_as_at\n  )",
-  "       and r.receipt_date <= p_as_at\n       and false  -- no receipts\n  )",
+  "       and r.receipt_date <= p_as_at\n",
+  "       and r.receipt_date <= p_as_at\n       and false  -- no receipts\n",
   "-- no receipts")
 
 m("a receipt shows its full amount, applied or not",
@@ -190,8 +201,8 @@ m("a deleted receipt is listed",
 
 m("a receipt banked after the as-at date is listed",
   "report_ar_aging",
-  "       and r.receipt_date <= p_as_at\n  )",
-  "       and true  -- future receipt\n  )",
+  "       and r.receipt_date <= p_as_at\n",
+  "       and true  -- future receipt\n",
   "-- future receipt")
 
 m("another company's receipts are listed",
@@ -258,13 +269,13 @@ m("61-90 ends at 89",
 
 m("a settled document is still listed, at nil",
   "report_ar_aging",
-  "   where round(d.outstanding, 2) <> 0\n     and app.is_org_member(p_org_id)",
-  "   where true  -- nil rows\n     and app.is_org_member(p_org_id)",
+  "   where round(d.outstanding, 2) <> 0\n     and app.is_staff_member(p_org_id)",
+  "   where true  -- nil rows\n     and app.is_staff_member(p_org_id)",
   "-- nil rows")
 
 m("a stranger reads the listing",
   "report_ar_aging",
-  "   where round(d.outstanding, 2) <> 0\n     and app.is_org_member(p_org_id)",
+  "   where round(d.outstanding, 2) <> 0\n     and app.is_staff_member(p_org_id)",
   "   where round(d.outstanding, 2) <> 0\n     and true  -- stranger",
   "-- stranger")
 

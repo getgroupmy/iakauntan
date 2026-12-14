@@ -9,6 +9,12 @@
 #       supabase/tests/aged_balances.sql \
 #       supabase/tests/mutants/report_ap_aging.py
 #
+# RE-RUN, 14 December, against 0947 (which adds a revaluation line per
+# supplier): 39 killed and the same seven equivalent across the same two
+# files, control alive -- after the same four anchors as the receivables
+# file were moved: two across the end of the payments branch, two still
+# naming `app.is_org_member` from before the listings became staff-only.
+#
 # RESULT, 6 October, against 0747: 46 mutants and a control. 39
 # KILLED, 7 equivalent, control alive -- across aged_balances.sql and
 # aging_shapes.sql. Against 0739 the four files that reach it killed 3
@@ -152,8 +158,8 @@ m("another company's bills are listed",
 
 m("unapplied payments are left off",
   "report_ap_aging",
-  "       and p.payment_date <= p_as_at\n  )",
-  "       and p.payment_date <= p_as_at\n       and false  -- no payments\n  )",
+  "       and p.payment_date <= p_as_at\n",
+  "       and p.payment_date <= p_as_at\n       and false  -- no payments\n",
   "-- no payments")
 
 m("a payment shows its full amount, applied or not",
@@ -188,8 +194,8 @@ m("a deleted payment is listed",
 
 m("a payment made after the as-at date is listed",
   "report_ap_aging",
-  "       and p.payment_date <= p_as_at\n  )",
-  "       and true  -- future payment\n  )",
+  "       and p.payment_date <= p_as_at\n",
+  "       and true  -- future payment\n",
   "-- future payment")
 
 m("another company's payments are listed",
@@ -250,13 +256,13 @@ m("61-90 ends at 89",
 
 m("a settled document is still listed, at nil",
   "report_ap_aging",
-  "   where round(d.outstanding, 2) <> 0\n     and app.is_org_member(p_org_id)",
-  "   where true  -- nil rows\n     and app.is_org_member(p_org_id)",
+  "   where round(d.outstanding, 2) <> 0\n     and app.is_staff_member(p_org_id)",
+  "   where true  -- nil rows\n     and app.is_staff_member(p_org_id)",
   "-- nil rows")
 
 m("a stranger reads the listing",
   "report_ap_aging",
-  "   where round(d.outstanding, 2) <> 0\n     and app.is_org_member(p_org_id)",
+  "   where round(d.outstanding, 2) <> 0\n     and app.is_staff_member(p_org_id)",
   "   where round(d.outstanding, 2) <> 0\n     and true  -- stranger",
   "-- stranger")
 

@@ -316,14 +316,18 @@ begin
     (select sum(l.debit) from public.gl_lines l
       where l.entry_id = v_first and l.account_id = v_ar), 2000);
 
-  -- MUTANTS: the reversal step deleted; the `is_reversal = false` filter
-  -- dropped so a reversal is taken as the standing revaluation; the
-  -- already-reversed filter dropped so the same entry is reversed twice;
-  -- and the ordering flipped so the OLDEST revaluation is the one undone.
-  --
+  -- 0947. February is undone on 1 March by its own reversal, not by
+  -- March's run: every revaluation stands for its own day only, so the
+  -- day after is measured from the booked rates -- which is what a
+  -- receipt then measures its own difference from.
+  perform pg_temp.check_eq('February is undone the next day, once',
+    (select count(*) from public.gl_entries
+      where org_id = v_org and reversed_entry_id = v_first
+        and status = 'posted' and entry_date = date '2026-03-01'), 1);
+
   -- March restates from the BOOKED rate of 4.00, not from February's
-  -- estimate of 4.20 -- so it is RM5,000, and the receivable's net
-  -- movement across all three entries is RM5,000 and not RM7,000.
+  -- estimate of 4.20 -- so it is RM5,000, and on 31 March the
+  -- receivable has moved by RM5,000 and not RM7,000.
   v_second := public.revalue_foreign_balances(v_org, date '2026-03-31');
   perform pg_temp.check_eq('March restates from the booked rate, not February''s',
     (select sum(l.debit) from public.gl_lines l
@@ -333,30 +337,135 @@ begin
     (select count(*) from public.gl_entries
       where org_id = v_org and reversed_entry_id = v_first
         and status = 'posted'), 1);
-  perform pg_temp.check_eq('and the receivable has moved by five thousand net',
+  perform pg_temp.check_eq('and on 31 March the receivable has moved by five thousand',
     (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
       join public.gl_entries e on e.id = l.entry_id
       where e.org_id = v_org and l.account_id = v_ar
-        and e.source = 'fx_revaluation'), 5000);
+        and e.source = 'fx_revaluation'
+        and e.entry_date <= date '2026-03-31'), 5000);
 
-  -- Running the same date again reverses March and posts it afresh, and
-  -- the net is still five thousand.
+  -- Running the same date again finds the day already right: same rate,
+  -- same balance, nothing to post. Before 0947 it reversed March and
+  -- posted it afresh.
   v_third := public.revalue_foreign_balances(v_org, date '2026-03-31');
-  perform pg_temp.check_eq('March was reversed once when it was redone',
+  perform pg_temp.check_true('a rerun at the same rates posts nothing',
+    v_third is null);
+  perform pg_temp.check_eq('March is undone once, the next day',
     (select count(*) from public.gl_entries
       where org_id = v_org and reversed_entry_id = v_second
-        and status = 'posted'), 1);
+        and status = 'posted' and entry_date = date '2026-04-01'), 1);
   perform pg_temp.check_eq('and February was not reversed a second time',
     (select count(*) from public.gl_entries
       where org_id = v_org and reversed_entry_id = v_first
         and status = 'posted'), 1);
-  perform pg_temp.check_eq('the net movement is unchanged by running it again',
+  perform pg_temp.check_eq('the movement on the day is unchanged by running it again',
     (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
       join public.gl_entries e on e.id = l.entry_id
       where e.org_id = v_org and l.account_id = v_ar
-        and e.source = 'fx_revaluation'), 5000);
+        and e.source = 'fx_revaluation'
+        and e.entry_date <= date '2026-03-31'), 5000);
+  perform pg_temp.check_eq('and nothing stands after it',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and l.account_id = v_ar
+        and e.source = 'fx_revaluation'), 0);
+
+  -- A rerun at a CHANGED rate posts only the difference, on the day:
+  -- the 31 March rate corrected from 4.50 to 4.60 is RM1,000 more, not
+  -- RM6,000 on top of the five already there.
+  update public.exchange_rates set rate = 4.60
+   where org_id = v_org and from_currency = 'USD' and rate_date = date '2026-03-31';
+  v_third := public.revalue_foreign_balances(v_org, date '2026-03-31');
+  perform pg_temp.check_eq('a corrected rate moves the day by the difference only',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      where l.entry_id = v_third and l.account_id = v_ar), 1000);
+  perform pg_temp.check_eq('so 31 March stands at six thousand',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and l.account_id = v_ar
+        and e.source = 'fx_revaluation'
+        and e.entry_date <= date '2026-03-31'), 6000);
+  perform pg_temp.check_eq('and still nothing after it',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and l.account_id = v_ar
+        and e.source = 'fx_revaluation'), 0);
 
   raise notice 'ok   undoing the last revaluation, and only that one';
+end $$;
+
+-- =====================================================================
+-- 5a. A revaluation posted before 0947, which has no reversal
+--
+-- Every revaluation since 0947 is undone the next day. One posted
+-- before it stood until the next run took it back on that run's day
+-- (`0888`), and the step that does that is kept for it. The fixture
+-- writes one by hand, as an older database holds it: an
+-- `fx_revaluation` journal with nothing reversing it.
+-- =====================================================================
+do $$
+declare
+  v_org    uuid;
+  v_cust   uuid;
+  v_ar     uuid;
+  v_gain   uuid;
+  v_old    uuid;
+  v_older  uuid;
+  v_new    uuid;
+begin
+  perform pg_temp.allow_many_companies();
+  v_org  := pg_temp.fs_org('Nilai Lama Sdn Bhd');
+  v_cust := pg_temp.fs_customer(v_org, 'C-1');
+  select id into v_ar from public.accounts where org_id = v_org and code = '1210';
+  v_gain := app.fx_account(v_org, true);
+  perform pg_temp.fs_invoice(v_org, v_cust, 'INV-1', 10000);
+
+  -- Two of them, January's and February's, so that WHICH one is taken
+  -- back is a question with two answers.
+  v_older := app.create_gl_entry_internal(v_org, date '2026-01-31',
+    'fx_revaluation'::app.journal_source, jsonb_build_array(
+      jsonb_build_object('account_id', v_ar, 'debit', 1000, 'credit', 0,
+                         'contact_id', v_cust),
+      jsonb_build_object('account_id', v_gain, 'debit', 0, 'credit', 1000)),
+    'Revaluation before 0947', null, null, null, 'MYR', 1);
+  perform app.reverse_gl_entry_internal(v_older, date '2026-02-28');
+  v_old := app.create_gl_entry_internal(v_org, date '2026-02-28',
+    'fx_revaluation'::app.journal_source, jsonb_build_array(
+      jsonb_build_object('account_id', v_ar, 'debit', 2000, 'credit', 0,
+                         'contact_id', v_cust),
+      jsonb_build_object('account_id', v_gain, 'debit', 0, 'credit', 2000)),
+    'Revaluation before 0947', null, null, null, 'MYR', 1);
+
+  -- MUTANTS: the reversal step deleted; the `is_reversal = false` filter
+  -- dropped so January's reversal is taken as the standing revaluation;
+  -- the already-reversed filter dropped so January is reversed twice;
+  -- and the ordering flipped so the OLDEST is the one undone.
+  v_new := public.revalue_foreign_balances(v_org, date '2026-03-31');
+  perform pg_temp.check_eq('the old standing one is taken back, once',
+    (select count(*) from public.gl_entries
+      where org_id = v_org and reversed_entry_id = v_old and status = 'posted'), 1);
+  perform pg_temp.check_true('on the day of the run that takes it back',
+    (select entry_date from public.gl_entries
+      where org_id = v_org and reversed_entry_id = v_old and status = 'posted')
+    = date '2026-03-31');
+  perform pg_temp.check_eq('and January, already undone, is not undone again',
+    (select count(*) from public.gl_entries
+      where org_id = v_org and reversed_entry_id = v_older and status = 'posted'), 1);
+  perform pg_temp.check_eq('March measures from the booked rate',
+    (select sum(l.debit) from public.gl_lines l
+      where l.entry_id = v_new and l.account_id = v_ar), 5000);
+  perform pg_temp.check_eq('so 31 March stands at five thousand, not seven',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and l.account_id = v_ar
+        and e.source = 'fx_revaluation' and e.entry_date <= date '2026-03-31'), 5000);
+  perform pg_temp.check_eq('and nothing after it',
+    (select coalesce(sum(l.debit) - sum(l.credit), 0) from public.gl_lines l
+      join public.gl_entries e on e.id = l.entry_id
+      where e.org_id = v_org and l.account_id = v_ar
+        and e.source = 'fx_revaluation'), 0);
+
+  raise notice 'ok   a revaluation from before 0947 is still taken back';
 end $$;
 
 -- =====================================================================
@@ -712,18 +821,19 @@ begin
 
   -- MUTANT: the ordering of the standing-revaluation lookup flipped.
   -- It can only be told from the right one when TWO revaluations stand
-  -- un-reversed at once, and that never happens -- each run reverses the
-  -- one before it. The invariant is what makes the mutant equivalent,
-  -- so the invariant is what is asserted.
+  -- un-reversed at once, and that never happens. Before 0947 each run
+  -- reversed the one before it, so at most one stood; since 0947 each
+  -- is reversed the next day, so none does. The invariant is what makes
+  -- the mutant equivalent, so the invariant is what is asserted.
   perform public.revalue_foreign_balances(v_org, date '2026-02-28');
   perform public.revalue_foreign_balances(v_org, date '2026-03-31');
-  perform pg_temp.check_eq('at most one revaluation ever stands un-reversed',
+  perform pg_temp.check_eq('no revaluation stands un-reversed past its own day',
     (select count(*) from public.gl_entries e
       where e.org_id = v_org and e.source = 'fx_revaluation'
         and e.status = 'posted' and e.is_reversal = false
         and not exists (select 1 from public.gl_entries x
                          where x.reversed_entry_id = e.id
-                           and x.status = 'posted')), 1);
+                           and x.status = 'posted')), 0);
 
   raise notice 'ok   the three filters that look redundant and are not';
 end $$;
@@ -879,11 +989,21 @@ begin
   perform pg_temp.sign_in_as(v_owner);
   -- Dated 30 April, after ours, so `order by entry_date desc` finds it
   -- first the moment the org scope is gone.
-  insert into public.exchange_rates
-    (org_id, from_currency, to_currency, rate, rate_date, source)
-  values (v_other, 'USD', 'MYR', 4.70, date '2026-04-30', 'manual');
-  v_theirs := public.revalue_foreign_balances(v_other, date '2026-04-30');
-  perform pg_temp.check_true('the other company revalues too',
+  --
+  -- 0947. And posted as a revaluation from before 0947 is held: an
+  -- `fx_revaluation` journal with no reversal. One made by the function
+  -- now is undone the next day, so it is never a candidate for the
+  -- lookup at all, and with it the scope would be unobservable.
+  v_theirs := app.create_gl_entry_internal(v_other, date '2026-04-30',
+    'fx_revaluation'::app.journal_source, jsonb_build_array(
+      jsonb_build_object('account_id',
+        (select id from public.accounts where org_id = v_other and code = '1210'),
+        'debit', 490, 'credit', 0,
+        'contact_id', (select id from public.contacts where org_id = v_other and code = 'X-1')),
+      jsonb_build_object('account_id', app.fx_account(v_other, true),
+        'debit', 0, 'credit', 490)),
+    'Revaluation before 0947', null, null, null, 'MYR', 1);
+  perform pg_temp.check_true('the other company has one standing',
     v_theirs is not null);
 
   insert into public.exchange_rates
@@ -891,7 +1011,9 @@ begin
   values (v_org, 'USD', 'MYR', 4.60, date '2026-04-30', 'manual');
   v_second := public.revalue_foreign_balances(v_org, date '2026-04-30');
 
-  perform pg_temp.check_eq('a second run reverses OUR standing adjustment',
+  -- Since 0947 ours was undone on 1 April, the day after it, and not by
+  -- this run -- so it has exactly the one reversal.
+  perform pg_temp.check_eq('OUR March adjustment is undone once',
     (select count(*) from public.gl_entries
       where reversed_entry_id = v_first and status = 'posted'), 1);
   perform pg_temp.check_eq('and leaves the other company''s alone',

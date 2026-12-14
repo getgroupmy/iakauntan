@@ -146,12 +146,19 @@ begin
     (pg_temp.today() + 20)::text);
 
   -- -------------------------------------------------------------------
-  -- A revaluation is re-measured, not undone
+  -- A revaluation is undone the next day, whatever runs after it
   -- -------------------------------------------------------------------
+  -- 0888 let a rerun for an earlier day take the standing revaluation
+  -- back on that day. Since 0947 there is no standing one to take back:
+  -- each is reversed the day after its own, so a receipt after it is
+  -- measured from the booked rate. The exception 0888 made in the
+  -- reverser is still there for a revaluation posted before 0947.
   v_je := public.revalue_foreign_balances(d.org, pg_temp.today());
+  perform pg_temp.check_eq('a revaluation is undone the next day',
+    pg_temp.rv_reversed_on(v_je), (pg_temp.today() + 1)::text);
   perform public.revalue_foreign_balances(d.org, pg_temp.today() - 5);
-  perform pg_temp.check_eq('a revaluation rerun for an earlier day takes the standing one back on that day',
-    pg_temp.rv_reversed_on(v_je), (pg_temp.today() - 5)::text);
+  perform pg_temp.check_eq('and a run for an earlier day leaves it so',
+    pg_temp.rv_reversed_on(v_je), (pg_temp.today() + 1)::text);
 end $$;
 
 reset role;

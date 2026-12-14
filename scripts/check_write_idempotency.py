@@ -168,9 +168,12 @@ VERDICTS: dict[str, str] = {
     # repeat is safe is its own: it reverses the standing revaluation
     # before posting its own, so a second run leaves one standing, as the
     # first did.
+    # Since 0947 the reason is a different one: nothing stands past its
+    # own day, and a run posts only the difference from what is already
+    # in effect on its day -- so a repeat at the same rates posts nothing.
     "revalue_foreign_balances":
-        "natural:it reverses the standing fx_revaluation before posting a "
-        "new one, so a repeat leaves exactly one revaluation standing",
+        "natural:it posts only the difference from the revaluation already "
+        "in effect on its day, so a repeat at the same rates posts nothing",
     # Two repeat on purpose.
     "next_document_number":
         "repeats:handing out the next number is the whole function, and "

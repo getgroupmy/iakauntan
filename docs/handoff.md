@@ -6456,6 +6456,76 @@ page and renumbering would quietly break the reference.
     account and no bank rule names one. The same run counted
     `6771 Dart tests ran (floor 6767)` -- the four new ones -- and the
     floor is 6771 now, read off that log as the floor file asks.
+
+215. ~~A payment after a foreign-exchange revaluation counted the
+    difference twice.~~ **Raised and answered 14 December** ("Reverse it
+    the next day"), found asking whether a revaluation moves the
+    control accounts out from under the aged listings -- it does, on
+    purpose, by contact. The defect was elsewhere:
+    `revalue_foreign_balances` left its journal standing until the NEXT
+    run took it back, and `app.realised_fx_on_settlement` measures a
+    receipt against the rate its invoice was posted at. Measured
+    locally as the owner with `authenticated`, through
+    `record_settlement`: USD10,000 invoiced at 4.70 (RM47,000); revalued
+    at 4.20 on 31 March, a RM5,000 loss, 1210 at RM42,000 and the aged
+    listing still at RM47,000; paid in full at 4.20 on 15 April. The
+    exchange loss in the P&L: RM10,000. 1210: -RM5,000, for a customer
+    who owes nothing. Put right only by the next revaluation -- a year
+    later for a company that revalues at the year end. Production on
+    14 December: no foreign-currency document, no revaluation; the rate
+    feed has 1,575 rows. Nothing runs a revaluation on a schedule; it is
+    Settings -> "Post revaluation".
+
+    `0947` restates `revalue_foreign_balances`: its journal is reversed
+    on the day after its own (`app.reverse_gl_entry_internal`), after
+    asking in words whether that day is in an open period -- a year-end
+    run needs next year open; a run also posts, per account and contact,
+    minus what the ledger already holds for that day, so a rerun posts
+    the difference and one at the same rates posts nothing. The old
+    "undo the standing revaluation" step is kept and can now find only
+    a revaluation from before 0947, with no reversal at all.
+    `report_ar_aging` and `report_ap_aging` gain a branch: per contact,
+    the ledger's revaluation lines on the receivable (payable) dated by
+    the as-at day -- non-zero only on the day itself -- so the listings
+    still add up to the control accounts then. Collections filters
+    `doc_kind in ('invoice', 'debit_note')` and never sees the line; the
+    Flutter listing labels it "Revaluation" (`_agedKind`, with a test
+    and a 1/1 mutation sweep) and its note says what it is.
+
+    New `a_revaluation_is_undone_the_next_day.sql` (16); 18 of 18
+    mutants killed with a control -- one first refused by the harness
+    for an unbalanced bracket, rewritten. Three files asserted the old
+    rule and were restated, not deleted: `fx_revaluation.sql` (a rerun
+    at the same rates posts nothing; the day's figure, then nothing
+    after), `fx_shapes.sql` (section 5 under the new rule, a corrected
+    rate posting only the difference, and a new 5a and a rewritten 7
+    writing a pre-0947 revaluation by hand so the kept lookup's mutants
+    stay observable), `reversal_after_what_it_undoes.sql` (0888's
+    "taken back on the earlier day" is now "undone the next day, and a
+    run for an earlier day leaves it so"). `check_write_idempotency.py`'s
+    verdict says why a repeat is now safe.
+
+    Re-sweeps: `fx_revaluation.py` 31 of 33 across five files, two
+    equivalent (the OLDEST, as before; "an empty journal", now caught by
+    0947's own check first); `report_ar_aging.py` 41 + 6 equivalent and
+    `report_ap_aging.py` 39 + 7, exactly the October figures. Six anchors
+    had to move before the harness would run them, and two of those --
+    "a stranger reads the listing" and "a settled document is still
+    listed" in both aging files -- were already dead: they named
+    `app.is_org_member`, which the listings stopped calling when they
+    became staff-only. One mistake of mine on the way, worth not
+    repeating: a pre-flight piped through `head` let SIGPIPE kill the
+    harness mid-mutant, and the next baseline failed against a function
+    left mutated. 0947 holds only `create or replace function`, so
+    re-applying it restored the three; run the harness to a file.
+
+    Whole suite 528 files / 19237; the eight default dates green on the
+    new file and the seven it touched, and 31 December of 2026 and 2027
+    on the four that revalue "today" -- the reversal lands in a new
+    year. The three functions, on the cluster that whole-suite run
+    built, hash `aa08d801` together (`revalue_foreign_balances`
+    `aae3f848`, `report_ar_aging` `6999ed6d`, `report_ap_aging`
+    `21c15fc3`). Dart floor 6772, the one new test.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

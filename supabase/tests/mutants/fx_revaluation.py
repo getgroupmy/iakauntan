@@ -8,6 +8,19 @@
 #       supabase/tests/fx_shapes.sql \
 #       supabase/tests/mutants/fx_revaluation.py
 #
+# RE-RUN, 14 December, against 0947 (a revaluation is undone the next
+# day; a run posts only the difference from what stands on its day):
+# across fx_shapes.sql, fx_revaluation.sql, exchange_rate_feed.sql,
+# reversal.sql and a_revaluation_is_undone_the_next_day.sql, 31 of 33
+# killed and the control alive. Two equivalent: "the OLDEST is reversed",
+# as below; and now "a run that found nothing to revalue posts an empty
+# journal", because 0947's own check -- nothing left to move on any
+# control-account line, so return -- comes after it and catches every
+# empty run first. The two anchors on the standing-revaluation lookup
+# carry their next line now, as 0947's ledger read has the same first
+# one. That lookup only ever finds a revaluation posted before 0947,
+# which `fx_shapes.sql` 5a and 7 now write by hand.
+#
 # then again against `fx_revaluation.sql`, `exchange_rate_feed.sql` and
 # `reversal.sql`.
 #
@@ -101,14 +114,14 @@ m("the reversal is dated the day it was typed, not the valuation date",
 
 m("ANOTHER COMPANY's revaluation is the one reversed",
   "revalue_foreign_balances",
-  "   where e.org_id = p_org_id and e.source = 'fx_revaluation'",
-  "   where e.source = 'fx_revaluation'  -- prior lookup org scope dropped",
+  "   where e.org_id = p_org_id and e.source = 'fx_revaluation'\n     and e.status = 'posted' and e.is_reversal = false",
+  "   where e.source = 'fx_revaluation'  -- prior lookup org scope dropped\n     and e.status = 'posted' and e.is_reversal = false",
   "-- prior lookup org scope dropped")
 
 m("any journal at all is taken for the previous revaluation",
   "revalue_foreign_balances",
-  "   where e.org_id = p_org_id and e.source = 'fx_revaluation'",
-  "   where e.org_id = p_org_id  -- prior lookup source dropped",
+  "   where e.org_id = p_org_id and e.source = 'fx_revaluation'\n     and e.status = 'posted' and e.is_reversal = false",
+  "   where e.org_id = p_org_id  -- prior lookup source dropped\n     and e.status = 'posted' and e.is_reversal = false",
   "-- prior lookup source dropped")
 
 m("a REVERSAL of a revaluation is itself reversed",
