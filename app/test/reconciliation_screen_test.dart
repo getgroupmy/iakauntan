@@ -85,6 +85,14 @@ void main() {
     // in the picker.
     Account(id: 'a-bank', code: '1120-1000', name: 'Maybank Current',
         accountType: 'asset', accountSubtype: 'bank'),
+    // Two control accounts, which `post_bank_transaction` refuses since
+    // `0946` and the picker therefore does not offer. The receivable is
+    // NOT 1210: the rule is the subtype, and a customer can be given a
+    // receivable of its own.
+    Account(id: 'a-ar', code: '1215', name: 'Penghutang Khas',
+        accountType: 'asset', accountSubtype: 'accounts_receivable'),
+    Account(id: 'a-ap', code: '2110', name: 'Trade Creditors',
+        accountType: 'liability', accountSubtype: 'accounts_payable'),
   ];
 
   /// Somebody to have been paid. Empty by default, like the matters:
@@ -373,6 +381,12 @@ void main() {
       // The heading is not on offer: a group account cannot receive a
       // posting, so listing it would be listing a refusal.
       expect(find.textContaining('6000 — EXPENSES'), findsNothing);
+      // Nor a control account, since `0946`: a customer's money is
+      // matched to their receipt, not posted to the receivable. These
+      // absences mean something only because the list IS open -- the
+      // tap on 6200 just below is what shows it.
+      expect(find.textContaining('1215 — Penghutang Khas'), findsNothing);
+      expect(find.textContaining('2110 — Trade Creditors'), findsNothing);
       await tester.tap(find.text('6200 — Rental').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

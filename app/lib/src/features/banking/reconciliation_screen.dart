@@ -1231,13 +1231,18 @@ String ledgerAccountLabel(List<Account> accounts, String? id) {
 /// the list is offering a choice the server will always reject, which
 /// is how a bank account comes to be sitting in that picker looking
 /// like an answer.
+///
+/// And not the receivable or payable control accounts, for the same
+/// reason since `0946`: a customer's transfer "posted to Trade Debtors"
+/// lowered the receivable while the invoice stayed open, and the server
+/// now refuses it. Money from a customer is matched to their receipt.
 List<PickerOption<String>> postLineAccountOptions(
   List<Account> accounts,
   String? bankLedgerAccountId,
 ) => accountPickerOptions([
   for (final a in accounts)
     if (bankLedgerAccountId == null || a.id != bankLedgerAccountId) a,
-]);
+], controls: false);
 
 class _PasteDialog extends ConsumerStatefulWidget {
   const _PasteDialog({this.intoAccountNumber});

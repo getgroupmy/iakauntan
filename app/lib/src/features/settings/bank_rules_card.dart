@@ -409,8 +409,11 @@ class BankRuleDialogState extends ConsumerState<BankRuleDialog> {
               SearchablePicker<String>(
                 key: const ValueKey('bank-rule-account'),
                 options: [
+                  // Not a heading, and not a control account: since
+                  // `0946` a rule may not name one, because all a rule
+                  // does is offer its account to `post_bank_transaction`.
                   for (final a in accounts)
-                    if (!a.isGroup)
+                    if (!a.isGroup && !a.isControl)
                       PickerOption(value: a.id, label: '${a.code} ${a.name}'),
                 ],
                 value: _accountId,

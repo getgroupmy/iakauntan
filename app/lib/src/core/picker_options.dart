@@ -21,12 +21,20 @@ import 'searchable_picker.dart';
 ///
 /// [postableOnly] drops the group headings. A journal line cannot be
 /// posted to a group account, so offering one is offering a refusal.
+///
+/// [controls] false drops the receivable and payable control accounts
+/// as well ([Account.isControl]). Pass it wherever the server refuses
+/// them: a hand journal and a recurring template since `0945`, a bank
+/// statement line since `0946`. Left true by default because most
+/// pickers of an account are not posting a journal -- a budget line,
+/// a contact's own receivable, a report's filter.
 List<PickerOption<String>> accountPickerOptions(
   List<Account> accounts, {
   bool postableOnly = true,
+  bool controls = true,
 }) => [
   for (final a in accounts)
-    if (!postableOnly || !a.isGroup)
+    if ((!postableOnly || !a.isGroup) && (controls || !a.isControl))
       PickerOption<String>(
         value: a.id,
         label: '${a.code} — ${a.name}',

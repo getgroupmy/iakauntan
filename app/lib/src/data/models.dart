@@ -990,6 +990,17 @@ class Account {
   // `Repo.accountBalances`, and a field here would read 0 for everybody.
   final bool isActive;
 
+  /// A receivable or payable control account. What it holds is what the
+  /// invoices, bills, receipts and payments say, and the aged listings
+  /// add up to it; since `0945` a hand journal or a recurring template
+  /// may not post to one, and since `0946` neither may a journal file,
+  /// a bank statement line or a bank rule. By subtype, as the server
+  /// decides it -- not by the number 1210 or 2110, because a customer
+  /// can be given a receivable account of its own.
+  bool get isControl =>
+      accountSubtype == 'accounts_receivable' ||
+      accountSubtype == 'accounts_payable';
+
   factory Account.fromJson(Map<String, dynamic> j) => Account(
     id: j['id'] as String,
     code: j['code']?.toString() ?? '',

@@ -460,7 +460,9 @@ class _JournalLine extends StatelessWidget {
           Expanded(
             flex: 3,
             child: SearchablePicker<String>(
-              options: accountPickerOptions(accounts),
+              // Not the control accounts: a template naming one is
+              // refused since `0945`.
+              options: accountPickerOptions(accounts, controls: false),
               value: line.accountId,
               label: 'Account',
               hint: 'Type a number or a name',

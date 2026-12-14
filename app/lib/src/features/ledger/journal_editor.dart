@@ -375,7 +375,9 @@ class _JournalLineRowState extends State<_JournalLineRow> {
   @override
   Widget build(BuildContext context) {
     final account = SearchablePicker<String>(
-      options: accountPickerOptions(widget.accounts),
+      // Not the control accounts: `post_manual_journal` refuses them
+      // since `0945`.
+      options: accountPickerOptions(widget.accounts, controls: false),
       value: widget.line.accountId,
       label: 'Account',
       hint: 'Type a number or a name',
