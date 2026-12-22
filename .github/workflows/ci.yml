@@ -261,6 +261,12 @@ jobs:
         working-directory: .
         run: python3 scripts/ci/nginx_conf_test.py
 
+      # The gethost job turns GET.host's commit statuses into its result;
+      # these say which statuses count and what each one means.
+      - name: How GET.host's commit status becomes the deploy's result
+        working-directory: .
+        run: python3 scripts/ci/gethost_status_test.py
+
       - name: Which state a money mover writes that no test names
         working-directory: .
         run: |
@@ -4646,7 +4652,12 @@ jobs:
   gethost:
     name: Deploy on GET.host
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Up to 40 minutes for GET.host's own verdict, then -- once the domain
+    # points at it -- up to 35 for the domain to serve the commit.
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      statuses: read
     needs: [flutter, database, migrate]
     if: >-
       always() &&
@@ -4689,6 +4700,17 @@ jobs:
           echo
           echo "sent=true" >> "$GITHUB_OUTPUT"
           echo "### GET.host is deploying $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      # GET.host, connected to GitHub (Settings -> GitHub), puts a commit
+      # status on each commit it deploys. This waits for it: a build that
+      # breaks on the Mac mini is red here, before any domain points at it.
+      # No status at all is a warning, not a failure -- it means GET.host's
+      # token does not cover this repository, which says nothing about the
+      # build.
+      - name: Wait for GET.host's verdict
+        if: steps.deploy.outputs.sent == 'true'
+        working-directory: .
+        run: python3 scripts/ci/gethost_status.py "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REF_NAME"
 
       - name: Confirm the domain is serving this commit
         if: steps.deploy.outputs.sent == 'true' && vars.WEB_HOST == 'gethost'

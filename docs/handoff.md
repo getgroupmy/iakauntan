@@ -6642,7 +6642,15 @@ page and renumbering would quietly break the reference.
     answers EVERY request to iakauntan.com with `402 Payment required`,
     `x-vercel-error: DEPLOYMENT_DISABLED` -- `/`, `/build-info.json`, and
     `sinar.iakauntan.com` through the worker. Production is down until
-    DNS points elsewhere.
+    DNS points elsewhere. Vercel's own commit status on cd2de0b, the
+    first push after it, gives the cause: *Account is blocked.* The last
+    deploy that worked was run 49337917012 on 14 December.
+
+    That run's log also settles the build variables: `DEMO_MODE=true`,
+    `SUPABASE_URL` and `WEB_PUSH_PUBLIC_KEY` empty, `SUPABASE_ANON_KEY`
+    set but masked. The app's compiled-in default key
+    (`app/lib/src/core/env.dart`) is the project's publishable key, read
+    back as enabled on 22 December, so GET.host needs only `DEMO_MODE`.
 
     Built after getride.my's move (getgroupmy/get.ride `deploy/web/`):
     `deploy/web/Dockerfile` (Flutter 3.47.4 cloned at its tag, since there
@@ -6662,6 +6670,23 @@ page and renumbering would quietly break the reference.
     402. Not verified here: the Docker build stage itself, which needs the
     proxy's certificate inside build containers; `web-image.yml` builds it
     on push.
+
+    The `gethost` job then waits for GET.host's verdict: GET.host is
+    connected to GitHub as getgroupmy and puts a commit status
+    (`GET.host: <application>`) on each commit it deploys.
+    `scripts/ci/gethost_status.py` turns it into the job's result --
+    red on a failed build, or a cancelled one while the commit is still
+    the newest; a warning, not red, if no status comes in 20 minutes
+    (the token does not cover this repository). `gethost_status_test.py`,
+    11 tests, in CI; nine mutants of its decision were each killed, with
+    an unchanged control passing.
+
+    A GET.host API token would let a session create the application
+    itself (`POST /api/projects`, `.../environments`, `.../resources`).
+    On 22 December the secure form refused to save one -- the session was
+    too long -- so it is to be added in the cloud environment's settings
+    (network secret, host `host.getcdn.link`, `Authorization: Bearer`),
+    or the application created by hand.
 
     **Waiting on the user**, in order (`deploy/web/README.md` has each):
     create the GET.host application at host.getcdn.link with the settings

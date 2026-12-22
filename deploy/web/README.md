@@ -9,7 +9,9 @@ getride.my moved there on 16 December 2026.
 iakauntan.com -- and so every company subdomain, which the workspace proxy
 fetches from it -- with `402 Payment required`, `x-vercel-error:
 DEPLOYMENT_DISABLED`. Measured on 22 December: `/`, `/build-info.json`,
-`https://sinar.iakauntan.com/`, all 402.
+`https://sinar.iakauntan.com/`, all 402. Vercel's own commit status on the
+first commit pushed after that (cd2de0b) says why: *Account is blocked.*
+The last deploy that worked was run 49337917012, 14 December.
 
 - The build is `scripts/ci/web_build.sh`: the same steps, flags and settings
   as the Vercel job in `.github/workflows/ci.yml` -- the platform icon
@@ -57,15 +59,22 @@ curl -s -H 'Host: iakauntan.com' http://localhost/build-info.json
 
 It should print the build, not `404 page not found`.
 
-**Build variables** (Environment tab; tick *Build* on each). All optional;
-the values are the repository's Actions variables of the same names
-(*Settings → Secrets and variables → Actions → Variables*), which the Vercel
-build used:
+**Build variables** (Environment tab; tick *Build* on each). Production
+needs exactly one:
 
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY` -- without them the app's own defaults
-  (production) are compiled in.
-- `WEB_PUSH_PUBLIC_KEY` -- without it, web push is off in that build.
-- `DEMO_MODE` -- only for a demo deployment.
+- `DEMO_MODE` = `true` -- what the last Vercel build (14 December, run
+  49337917012) was built with, read from that job's log.
+
+The rest are optional, and the same log says what they were:
+
+- `SUPABASE_URL` was empty there, so the app's own default (production)
+  was compiled in. Leave it unset.
+- `SUPABASE_ANON_KEY` was set, but the log masks it. Unset, the app
+  compiles in its own default, `app/lib/src/core/env.dart`, which is the
+  project's publishable key and was enabled on 22 December. Set it only
+  to rotate that key without a commit.
+- `WEB_PUSH_PUBLIC_KEY` was empty there, so web push was already off.
+  Set it to the VAPID public key to turn it on.
 
 **Deploys to production.** On the Webhooks tab, copy the URL under *Any CI
 job*. Save it in this repository as the Actions secret `GETHOST_DEPLOY_URL`.
@@ -74,6 +83,20 @@ After the tests pass and the migrations are applied, the `gethost` job in
 the new container answers `/build-info.json`. It skips when the branch has
 already moved on, so an older commit is never put back. Without the secret
 it skips with a notice.
+
+**The job waits for GET.host's answer.** GET.host is connected to GitHub
+(*Settings -> GitHub*, as getgroupmy), so each deployment puts a commit
+status on the commit it built: `GET.host: <application name>`, pending
+while it builds, then a tick ("Live at ...") or a cross linking to the
+deployment's log. `scripts/ci/gethost_status.py` reads it, and the job is
+red if the build failed, or was cancelled while the commit was still the
+newest -- before the domain points at GET.host, this is the only place a
+broken build on the Mac shows in CI. If no status comes within 20 minutes
+the job warns and passes: that means GET.host's GitHub token does not
+cover this repository (it needs *Commit statuses: Read and write* on
+`getgroupmy/iakauntan`), not that the build broke. Preview deployments are
+ignored; set the step's `GETHOST_STATUS_CONTEXT` to the exact context if
+this repository ever feeds a second application.
 
 Check the first deploy at the test address before touching DNS:
 
