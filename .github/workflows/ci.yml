@@ -517,6 +517,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The JetBrains Runtime from the Actions cache, so that the
+      # `setup-java` steps below usually never ask GitHub's API at all.
+      #
+      # The retries below only bet on a shared runner IP's anonymous
+      # quota coming back, and on 22 December that bet lost twice in
+      # five runs (both: `API rate limit exceeded for 3.42.157.x`,
+      # three tries over four minutes). The question that spends the
+      # quota is "which JetBrains Runtime 21 is newest" -- the download
+      # itself comes from cache-redirector.jetbrains.com. And
+      # `setup-java` asks it only when its tool cache has no match:
+      # v4's `base-installer.ts` calls `findInToolcache()` first, and
+      # with `check-latest: false` a cached 21 is used as it is
+      # ("Resolved Java ... from tool-cache"). A JDK restored to
+      # `$RUNNER_TOOL_CACHE/Java_JetBrains_jdk/<version>/x64` -- with
+      # the `x64.complete` marker beside it, which tool-cache's
+      # `findAllVersions` requires -- is that match. The whole folder
+      # is cached, so the marker comes with it.
+      #
+      # The key turns over monthly, so security releases still arrive:
+      # the first run of a month resolves remotely (with the retries
+      # below) and saves the result. Deliberately NO `restore-keys` --
+      # a fallback to last month's JDK would satisfy `setup-java`
+      # locally, be saved under the new key, and so never refresh.
+      # On a miss nothing changes from before; the cache is saved only
+      # when the job succeeds.
+      - name: Which month's JetBrains Runtime
+        id: jbr
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/Java_JetBrains_jdk
+          key: jbr-21-${{ runner.os }}-${{ runner.arch }}-${{ steps.jbr.outputs.month }}
+
       # `jetbrains`, and that is not a preference. `android/gradle/
       # gradle-daemon-jvm.properties` names `toolchainVendor=jetbrains`
       # and `toolchainVersion=21`, so Gradle looks for a JetBrains
