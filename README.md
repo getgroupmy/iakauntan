@@ -1599,6 +1599,18 @@ Two things to do before real users arrive:
 - Replace the seeded statutory schedules, which are `is_verified = false`
   on purpose.
 
+#### GET.host
+
+From December 2026 the web app moves to GET.host on the office Mac mini
+(<https://host.getcdn.link>), as getride.my did: Vercel answers every
+request with `402 DEPLOYMENT_DISABLED`. `deploy/web/Dockerfile` builds the
+same bundle into an nginx image whose configuration is generated from
+`deploy/vercel-output-config.json`, the `gethost` job in `ci.yml` asks
+GET.host to deploy each commit once the tests and migrations pass, and the
+repository variable `WEB_HOST=gethost` says which host serves
+iakauntan.com. The setup, the DNS switch and the way back are in
+`deploy/web/README.md`.
+
 #### The Vercel pipeline
 
 The `deploy` job in `.github/workflows/ci.yml` builds the bundle and

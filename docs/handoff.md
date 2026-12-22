@@ -6635,6 +6635,46 @@ page and renumbering would quietly break the reference.
     seven tables, and no row on any of them is in its company's own
     currency at a rate other than 1. The same run counted `6774 Dart
     tests ran (floor 6774)`.
+
+218. **The web app moves from Vercel to GET.host -- built, not yet
+    switched.** Asked for on 22 December ("migrate from vercel to get.host
+    like get.ride", hosted at host.getcdn.link). Found on the way: Vercel
+    answers EVERY request to iakauntan.com with `402 Payment required`,
+    `x-vercel-error: DEPLOYMENT_DISABLED` -- `/`, `/build-info.json`, and
+    `sinar.iakauntan.com` through the worker. Production is down until
+    DNS points elsewhere.
+
+    Built after getride.my's move (getgroupmy/get.ride `deploy/web/`):
+    `deploy/web/Dockerfile` (Flutter 3.47.4 cloned at its tag, since there
+    is no arm64 archive; nginx 1.30), `scripts/ci/web_build.sh` (the
+    Vercel job's build, step for step), `scripts/ci/nginx_conf.py` (the
+    nginx configuration from `deploy/vercel-output-config.json`, refusing
+    a routing file it was not written for; `nginx_conf_test.py`, 17 tests,
+    in CI), `scripts/ci/web_image_check.sh` (every route and header, value
+    for value), `.github/workflows/web-image.yml` (the image on arm64,
+    checked), and the `gethost` job in `ci.yml` (posts the commit to
+    `GETHOST_DEPLOY_URL` after the tests and migrations; with
+    `WEB_HOST=gethost` it also confirms the domain, and the Vercel job is
+    off). Verified here: a real `web_build.sh` build, served by nginx 1.24
+    and by the `nginx:1.30-alpine` image with the generated config, passes
+    all 36 checks; two deliberate breaks of the served config were each
+    caught. The same check against Vercel today fails on every row -- the
+    402. Not verified here: the Docker build stage itself, which needs the
+    proxy's certificate inside build containers; `web-image.yml` builds it
+    on push.
+
+    **Waiting on the user**, in order (`deploy/web/README.md` has each):
+    create the GET.host application at host.getcdn.link with the settings
+    table there; save its *Any CI job* link as the Actions secret
+    `GETHOST_DEPLOY_URL`; check `https://iakauntan.getcdn.link` with
+    `web_image_check.sh`; then the Cloudflare changes on zone
+    iakauntan.com -- the apex CNAME to the GET.host tunnel
+    `794f4533-25b1-49ef-9ea0-4e8aaa214dd5.cfargotunnel.com` (proxied),
+    *Always Use HTTPS* on, *Browser Cache TTL* to "Respect Existing
+    Headers" (it is 4 hours, which would pin a stale index.html) -- and
+    the repository variable `WEB_HOST=gethost`. The DNS records and zone
+    settings were read on 22 December through the Cloudflare connector,
+    which can make those three changes when asked.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

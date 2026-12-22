@@ -1,0 +1,58 @@
+name: Web image
+
+# Builds the web app's nginx image (deploy/web/Dockerfile), the one GET.host
+# builds and serves at iakauntan.com, and checks it answers like the Vercel
+# deploy: the app at any address, a 404 for a missing asset, the custom
+# no-service-worker bootstrap, Tesseract and pdf.js cached for a year, the
+# app-link files as JSON, and every security header of
+# deploy/vercel-output-config.json, value for value
+# (scripts/ci/web_image_check.sh). On an arm64 runner, like the Mac mini
+# GET.host runs on.
+#
+# Only when something the image is made from changes; runnable by hand too.
+
+on:
+  push:
+    paths:
+      - deploy/web/**
+      - deploy/vercel-output-config.json
+      - scripts/ci/web_build.sh
+      - scripts/ci/nginx_conf.py
+      - scripts/ci/web_image_check.sh
+      - scripts/ci/branding_icon.sh
+      - scripts/ci/branding_icon.py
+      - app/pubspec.yaml
+      - app/pubspec.lock
+      - app/web/**
+      - .github/workflows/web-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -f deploy/web/Dockerfile -t iakauntan-web .
+
+      - name: Check what it serves
+        run: |
+          docker run -d --name iakauntan-web -p 8080:80 iakauntan-web
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/build-info.json && break
+            sleep 1
+          done
+          scripts/ci/web_image_check.sh http://127.0.0.1:8080 "$GITHUB_SHA"
+
+      - name: Server log
+        if: always()
+        run: docker logs iakauntan-web 2>&1 | tail -100 || true

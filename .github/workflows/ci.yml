@@ -253,6 +253,14 @@ jobs:
         working-directory: .
         run: python3 scripts/check_rate_feed_fresh_test.py
 
+      # GET.host serves the web app with an nginx configuration generated
+      # from deploy/vercel-output-config.json (deploy/web/README.md). The
+      # generator refuses a routing file it was not written for, so a
+      # route added for Vercel cannot be silently missing on GET.host.
+      - name: The GET.host nginx configuration's generator
+        working-directory: .
+        run: python3 scripts/ci/nginx_conf_test.py
+
       - name: Which state a money mover writes that no test names
         working-directory: .
         run: |
@@ -4241,7 +4249,14 @@ jobs:
       needs.database.result == 'success' &&
       needs.migrate.result != 'failure' &&
       needs.migrate.result != 'cancelled' &&
-      needs.migrate.outputs.superseded != 'true'
+      needs.migrate.outputs.superseded != 'true' &&
+      vars.WEB_HOST != 'gethost'
+    # `WEB_HOST`, a repository variable: `gethost` once iakauntan.com is
+    # served by GET.host (the `gethost` job below, deploy/web/README.md).
+    # Vercel answered every request with 402 DEPLOYMENT_DISABLED from
+    # December 2026, so this job is off once that switch is made; setting
+    # the variable back to anything else turns it on again.
+    #
     # On the job rather than the workflow. A newer commit should supersede
     # an in-flight deploy of an older one — but not cancel the older
     # commit's tests, which are the record of whether that commit was
@@ -4609,4 +4624,97 @@ jobs:
               echo "the request succeeds with HTML instead of JSON."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+          exit 1
+
+  # -------------------------------------------------------------------
+  # GET.host (deploy/web/README.md): the self-hosted platform on the
+  # office Mac mini, at host.getcdn.link. With the GETHOST_DEPLOY_URL
+  # secret set, this asks the iakauntan application there to deploy this
+  # commit. GET.host builds the image itself (deploy/web/Dockerfile), from
+  # the commit, with its own build variables -- so nothing is built or
+  # uploaded here. Without the secret it skips with a notice.
+  #
+  # After the same three jobs as the Vercel deploy, for the same reason:
+  # the web app never goes live ahead of the migrations it was built for.
+  # Production only: this repository works on its default branch.
+  #
+  # Once the repository variable WEB_HOST is `gethost` (iakauntan.com
+  # pointed at GET.host), this job also checks the domain serves this
+  # commit -- the check the Vercel job made, with longer to wait, since
+  # GET.host builds Flutter on the Mac before it switches over.
+  # -------------------------------------------------------------------
+  gethost:
+    name: Deploy on GET.host
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [flutter, database, migrate]
+    if: >-
+      always() &&
+      github.event_name != 'pull_request' &&
+      github.ref_name == github.event.repository.default_branch &&
+      needs.flutter.result == 'success' &&
+      needs.database.result == 'success' &&
+      needs.migrate.result != 'failure' &&
+      needs.migrate.result != 'cancelled' &&
+      needs.migrate.outputs.superseded != 'true'
+    concurrency:
+      group: deploy-gethost-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      GETHOST_DEPLOY_URL: ${{ secrets.GETHOST_DEPLOY_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Ask GET.host to deploy this commit
+        id: deploy
+        run: |
+          if [ -z "$GETHOST_DEPLOY_URL" ]; then
+            echo "::notice::GETHOST_DEPLOY_URL is not set; skipping the GET.host deploy."
+            echo "sent=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # GET.host builds exactly the commit it is given. When CI for an
+          # older push finishes after a newer one's, deploying it would put
+          # the older code back: only the branch's newest commit is sent.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::$GITHUB_REF_NAME has moved on to $head; its own run deploys it."
+            echo "sent=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The URL is the application's deploy link (Webhooks tab, "Any CI
+          # job"), secret included; GitHub masks it in the log. A retry
+          # after a lost answer at worst queues the same commit twice.
+          curl -fsS --retry 3 --retry-all-errors --max-time 60 \
+            -X POST --url-query "commit=$GITHUB_SHA" "$GETHOST_DEPLOY_URL"
+          echo
+          echo "sent=true" >> "$GITHUB_OUTPUT"
+          echo "### GET.host is deploying $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Confirm the domain is serving this commit
+        if: steps.deploy.outputs.sent == 'true' && vars.WEB_HOST == 'gethost'
+        env:
+          PROD_URL: ${{ vars.PRODUCTION_URL || 'https://iakauntan.com' }}
+        run: |
+          # A Flutter release build on the Mac takes minutes, and GET.host
+          # switches over only once the new container answers: up to 35
+          # minutes, every 30 seconds.
+          got=""
+          for attempt in $(seq 1 70); do
+            body="$(curl -fsS --max-time 20 \
+                      "$PROD_URL/build-info.json?cb=$GITHUB_RUN_ID-$attempt" || true)"
+            got="$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)"
+            if [ "$got" = "$GITHUB_SHA" ]; then
+              echo "$PROD_URL is serving $GITHUB_SHA (attempt $attempt)."
+              echo "\`$PROD_URL\` is serving \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # A newer push has been deployed over this one: not a failure.
+            if [ -n "$got" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" != "$GITHUB_SHA" ]; then
+              echo "::notice::$GITHUB_REF_NAME has moved on while this deployed; its own run checks the domain."
+              exit 0
+            fi
+            echo "attempt $attempt: got '${got:-nothing}', want $GITHUB_SHA"
+            sleep 30
+          done
+          echo "::error::$PROD_URL is serving ${got:-nothing readable}, not $GITHUB_SHA. Look at the deployment's log in GET.host (host.getcdn.link)."
           exit 1
