@@ -6710,10 +6710,13 @@ page and renumbering would quietly break the reference.
     probe already use https, and the zone's only other host,
     `call.iakauntan.com`, is DNS only, which the setting does not touch.
 
-    **Still with the user**: the repository variable `WEB_HOST=gethost`
-    (until then every push also runs the Vercel job, which goes red
-    against the blocked account -- harmless to the site, which no longer
-    points there); the Actions secret `GETHOST_DEPLOY_URL` (until then a
+    The repository variable `WEB_HOST=gethost` was set by the user on 22
+    December, after run 51046290279 (56d2abd) went red on the Vercel job
+    alone -- Vercel's answer, four times: "Your team has an overdue
+    balance. Please add a valid payment method to reactivate your
+    account." The Vercel job is skipped from then on.
+
+    **Still with the user**: the Actions secret `GETHOST_DEPLOY_URL` (until then a
     push deploys only if the GET.host application deploys on its own);
     and GET.host's GitHub token, which put **no** commit status on
     56d2abd although it deployed it -- most likely it does not cover
