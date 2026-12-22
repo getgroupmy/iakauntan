@@ -673,6 +673,43 @@ jobs:
           cache: true
       - run: flutter pub get
 
+      # Gradle's downloads from the Actions cache, for the same reason
+      # as the JetBrains Runtime above, one rate limit along: with the
+      # JDK coming from the cache (run 51067236122, 22 December:
+      # "Resolved Java 21.0.11+1163.125 from tool-cache"), this job then
+      # lost its build to Maven Central answering `429 Too Many Requests`
+      # for the Kotlin Gradle plugin's BOM -- twice, Flutter's one retry
+      # coming 100 ms after the first. Every dependency was downloaded
+      # afresh on every run; with them restored, only what changed is
+      # fetched.
+      #
+      # `~/.gradle/caches` and `~/.gradle/wrapper` are what setup-java's
+      # own `cache: gradle` stores, but its key hashes only the
+      # repository's Gradle files, and most of what this build fetches
+      # is decided elsewhere: by the Flutter plugins `pubspec.lock` pins
+      # and by the Flutter SDK's Gradle plugin. So the key carries the
+      # Flutter version this job actually installed -- read here, not
+      # repeated as a sixth literal `3.47.4` that nothing keeps in step --
+      # and the lockfile. Unlike the JDK, a fallback restore helps here
+      # (`restore-keys`): yesterday's artifacts are still the right ones
+      # for most of the graph, Gradle fetches only the difference, and
+      # the result is saved under the new key.
+      - name: What Gradle's downloads depend on
+        id: gradle_key
+        run: |
+          v=$(flutter --version --machine | python3 -c 'import json,sys; print(json.load(sys.stdin)["frameworkVersion"])')
+          echo "flutter=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-flutter-${{ steps.gradle_key.outputs.flutter }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/**/gradle-wrapper.properties', 'app/android/**/gradle-daemon-jvm.properties', 'app/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-flutter-${{ steps.gradle_key.outputs.flutter }}-
+            gradle-${{ runner.os }}-
+
       # BEFORE the build, for the reason the iOS job's deployment-target
       # check is before its build: Gradle refuses the FIRST plugin whose
       # compileSdk is too low and then stops, so its message names one
