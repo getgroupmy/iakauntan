@@ -4746,6 +4746,14 @@ jobs:
       GETHOST_DEPLOY_URL: ${{ secrets.GETHOST_DEPLOY_URL }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # Only `scripts/ci`, for the verdict step below. This job had no
+      # checkout at all until that step was added, and the first deploy
+      # GET.host accepted (e9dbbe9, run 51068116284, attempt 2) was
+      # followed by `python3: can't open file .../gethost_status.py`.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci
+
       - name: Ask GET.host to deploy this commit
         id: deploy
         run: |
