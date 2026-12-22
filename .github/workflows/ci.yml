@@ -4729,7 +4729,29 @@ jobs:
           # The URL is the application's deploy link (Webhooks tab, "Any CI
           # job"), secret included; GitHub masks it in the log. A retry
           # after a lost answer at worst queues the same commit twice.
-          curl -fsS --retry 3 --retry-all-errors --max-time 60 \
+          #
+          # Its shape is checked first, without printing it, because the
+          # first save of this secret (22 December) drew a bare `401` four
+          # times. The same tab shows the GitHub webhook address in plain
+          # text above the deploy link, which it masks -- and that address
+          # refuses anything without GitHub's signature, so a plain POST to
+          # it is a 401 that says nothing about which URL was saved.
+          case "$GETHOST_DEPLOY_URL" in
+            */webhooks/deploy/*secret=*) ;;
+            */webhooks/github/*|*/webhooks/gitlab/*)
+              echo "::error::GETHOST_DEPLOY_URL is GET.host's GitHub/GitLab webhook address, which accepts only signed pushes. Save the URL under 'Any CI job, script or other git host' on the application's Webhooks tab instead, with its Copy button."
+              exit 1 ;;
+            */webhooks/deploy/*)
+              echo "::error::GETHOST_DEPLOY_URL has no secret= in it. Copy the URL under 'Any CI job, script or other git host' with its Copy button: the secret is part of the URL."
+              exit 1 ;;
+            *)
+              echo "::error::GETHOST_DEPLOY_URL is not a GET.host deploy link (https://<dashboard>/webhooks/deploy/<id>?secret=...)."
+              exit 1 ;;
+          esac
+          # --fail-with-body, so GET.host's own reason ("invalid secret",
+          # "application not found") is in the log rather than only curl's
+          # exit code. Its answers never carry the secret.
+          curl -sS --fail-with-body --retry 3 --retry-all-errors --max-time 60 \
             -X POST --url-query "commit=$GITHUB_SHA" "$GETHOST_DEPLOY_URL"
           echo
           echo "sent=true" >> "$GITHUB_OUTPUT"
