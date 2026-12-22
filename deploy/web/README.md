@@ -107,17 +107,19 @@ scripts/ci/web_image_check.sh https://iakauntan.getcdn.link
 ## How iakauntan.com reaches GET.host
 
 In Cloudflare, zone `iakauntan.com` (the same account as `getcdn.link`, whose
-tunnel this uses). Today's records, read on 22 December:
+tunnel this uses). **Switched on 22 December 2026 at 11:53 UTC**, once the
+application at `https://iakauntan.getcdn.link` passed every check of
+`web_image_check.sh` on 56d2abd:
 
-| Name | Was | Becomes |
+| Name | Was | Is |
 | --- | --- | --- |
 | `iakauntan.com` | CNAME `e3fc46b4ef678505.vercel-dns-017.com`, DNS only | CNAME `794f4533-25b1-49ef-9ea0-4e8aaa214dd5.cfargotunnel.com`, **proxied** |
 | `*.iakauntan.com` | CNAME `cname.vercel-dns.com`, proxied | unchanged: the `workspace-proxy` worker answers every subdomain by fetching the apex, which is now GET.host |
 | `call.iakauntan.com` | A, DNS only (the call server) | unchanged |
 | mail records | MX, SPF, DKIM, DMARC | unchanged |
 
-And two zone settings, because Vercel used to do both and a proxied apex
-hands them to Cloudflare:
+And two zone settings, changed just before the record, because Vercel used
+to do both and a proxied apex hands them to Cloudflare:
 
 - **SSL/TLS → Edge Certificates → Always Use HTTPS: on** (was off). Vercel
   redirected `http://` itself; Cloudflare would otherwise serve the app over
@@ -131,12 +133,18 @@ Then set the repository variable **`WEB_HOST` = `gethost`**. That turns the
 Vercel job off and turns on the `gethost` job's check that iakauntan.com
 serves each new commit.
 
-To check after the switch:
+To check after the switch (what it found on 22 December, a minute after):
 
-- `scripts/ci/web_image_check.sh https://iakauntan.com` passes;
-- `https://sinar.iakauntan.com/` answers 200 with the app (the worker);
-- `http://iakauntan.com/` redirects to `https://`;
-- signing in works, and so does a passkey.
+- `scripts/ci/web_image_check.sh https://iakauntan.com` passes -- 36 of 36,
+  naming 56d2abd;
+- `https://sinar.iakauntan.com/` answers 200 with the app (the worker), deep
+  links too, and its `build-info.json` names the same commit;
+- `http://iakauntan.com/...` and `http://sinar.iakauntan.com/` redirect to
+  `https://` with 301, path and query kept (Vercel used 308);
+- `cache-control: public, max-age=0, must-revalidate`, the CSP and HSTS reach
+  the browser unchanged, `cf-cache-status: DYNAMIC`;
+- signing in works, and so does a passkey -- for a person to try; not checked
+  from here.
 
 **Going back to Vercel**, once its account is enabled again: point
 `iakauntan.com` at `e3fc46b4ef678505.vercel-dns-017.com` again, **DNS only**,

@@ -6636,8 +6636,8 @@ page and renumbering would quietly break the reference.
     currency at a rate other than 1. The same run counted `6774 Dart
     tests ran (floor 6774)`.
 
-218. **The web app moves from Vercel to GET.host -- built, not yet
-    switched.** Asked for on 22 December ("migrate from vercel to get.host
+218. **The web app moved from Vercel to GET.host -- switched on 22
+    December at 11:53 UTC, and production answers again.** Asked for on 22 December ("migrate from vercel to get.host
     like get.ride", hosted at host.getcdn.link). Found on the way: Vercel
     answers EVERY request to iakauntan.com with `402 Payment required`,
     `x-vercel-error: DEPLOYMENT_DISABLED` -- `/`, `/build-info.json`, and
@@ -6688,18 +6688,38 @@ page and renumbering would quietly break the reference.
     (network secret, host `host.getcdn.link`, `Authorization: Bearer`),
     or the application created by hand.
 
-    **Waiting on the user**, in order (`deploy/web/README.md` has each):
-    create the GET.host application at host.getcdn.link with the settings
-    table there; save its *Any CI job* link as the Actions secret
-    `GETHOST_DEPLOY_URL`; check `https://iakauntan.getcdn.link` with
-    `web_image_check.sh`; then the Cloudflare changes on zone
-    iakauntan.com -- the apex CNAME to the GET.host tunnel
-    `794f4533-25b1-49ef-9ea0-4e8aaa214dd5.cfargotunnel.com` (proxied),
-    *Always Use HTTPS* on, *Browser Cache TTL* to "Respect Existing
-    Headers" (it is 4 hours, which would pin a stale index.html) -- and
-    the repository variable `WEB_HOST=gethost`. The DNS records and zone
-    settings were read on 22 December through the Cloudflare connector,
-    which can make those three changes when asked.
+    **The switch.** The user created the GET.host application by hand
+    (no API token: the secure form could not save one). It answered at
+    `https://iakauntan.getcdn.link` with a build of 56d2abd made at
+    11:52, which passed all 36 checks of `web_image_check.sh`; the
+    bundle carries the demo-login code, whose only call site is behind
+    `demoModeEnabled`, so `DEMO_MODE=true` reached it -- read from the
+    compiled code, not proved. With the user's go-ahead ("Yes switch DNS
+    then", given for exactly that condition) three changes were made on
+    zone iakauntan.com through the Cloudflare connector, each re-read
+    first, in this order: *Browser Cache TTL* 14400 -> 0 (Respect
+    Existing Headers), so no first proxied response was pinned for four
+    hours; *Always Use HTTPS* off -> on; and the apex CNAME (record
+    b7e9a299...) from `e3fc46b4ef678505.vercel-dns-017.com`, DNS only, to
+    `794f4533-25b1-49ef-9ea0-4e8aaa214dd5.cfargotunnel.com`, proxied,
+    modified 11:53:58 UTC. On the first try afterwards
+    `https://iakauntan.com` passed 36 of 36 on 56d2abd;
+    `sinar.iakauntan.com` answered with the app through the worker, deep
+    links too; http redirected to https (301, path and query kept). Always
+    Use HTTPS was checked against the zone first: the worker and CI's
+    probe already use https, and the zone's only other host,
+    `call.iakauntan.com`, is DNS only, which the setting does not touch.
+
+    **Still with the user**: the repository variable `WEB_HOST=gethost`
+    (until then every push also runs the Vercel job, which goes red
+    against the blocked account -- harmless to the site, which no longer
+    points there); the Actions secret `GETHOST_DEPLOY_URL` (until then a
+    push deploys only if the GET.host application deploys on its own);
+    and GET.host's GitHub token, which put **no** commit status on
+    56d2abd although it deployed it -- most likely it does not cover
+    `getgroupmy/iakauntan`, and without it the `gethost` job's wait can
+    only warn. Neither variables nor secrets can be set from a session:
+    the agent proxy refuses GitHub's Actions settings paths.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
