@@ -12,6 +12,14 @@
 # Used by .github/workflows/web-image.yml against a fresh container, and by
 # hand against GET.host before DNS is pointed at it (deploy/web/README.md).
 # Needs curl and python3.
+#
+# Two optional settings, for iakauntan.com's failover Worker
+# (cloudflare/web-fallback):
+#   CHECK_HEADER="x-iakauntan-copy: 1"   sent with every request -- asks
+#                                         for the Cloudflare copy
+#   EXPECT_SERVED_BY=cloudflare-copy     every response must say it came
+#                                         from the copy; =origin, that none
+#                                         did. Unset, either is accepted.
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
@@ -30,7 +38,12 @@ trap 'rm -rf "$work"' EXIT
 
 # get PATH -> $work/body, $work/headers (lower-cased names), $status
 get() {
-  status="$(curl -sS --max-time 30 -o "$work/body" -D "$work/raw" -w '%{http_code}' "$base$1" || echo 000)"
+  local extra=()
+  [ -n "${CHECK_HEADER:-}" ] && extra=(-H "$CHECK_HEADER")
+  # --compressed: ask like a browser does. Through a Worker the origin's
+  # gzip comes back as it was sent, and only a browser-like client (and
+  # Cloudflare's edge) undoes it.
+  status="$(curl -sS --compressed --max-time 30 ${extra[@]+"${extra[@]}"} -o "$work/body" -D "$work/raw" -w '%{http_code}' "$base$1" || echo 000)"
   # Split at the FIRST ': ' only: the CSP itself holds `data: blob:`.
   tr -d '\r' < "$work/raw" | sed -n 's/^\([A-Za-z0-9-]*\): \(.*\)$/\1: \2/p' \
     | awk '{ i = index($0, ": "); print tolower(substr($0, 1, i - 1)) substr($0, i) }' > "$work/headers"
@@ -68,14 +81,28 @@ expect_security() {
   done
 }
 
+expect_served_by() {
+  [ -z "${EXPECT_SERVED_BY:-}" ] && return 0
+  local got; got="$(hdr x-iakauntan-served-by)"
+  if [ "$EXPECT_SERVED_BY" = origin ]; then
+    [ -z "$got" ] || fail "$1 came from '$got', not the origin"
+  else
+    [ "$got" = "$EXPECT_SERVED_BY" ] || fail "$1 came from '${got:-the origin}', not $EXPECT_SERVED_BY"
+  fi
+}
+
 check() { # PATH STATUS CACHE CONTENT-TYPE-PREFIX
   get "$1"
   expect_status "$1" "$2"
   expect_security "$1"
+  expect_served_by "$1"
   [ -n "$3" ] && expect_header "$1" cache-control "$3"
   if [ -n "$4" ]; then
-    local ct; ct="$(hdr content-type)"
-    case "$ct" in "$4"*) ok "$1 content-type: $ct" ;; *) fail "$1 content-type is '$ct', not $4" ;; esac
+    # Alternatives separated by |, each a prefix.
+    local ct want matched=0; ct="$(hdr content-type)"
+    IFS='|' read -ra want <<< "$4"
+    for w in "${want[@]}"; do case "$ct" in "$w"*) matched=1 ;; esac; done
+    [ "$matched" = 1 ] && ok "$1 content-type: $ct" || fail "$1 content-type is '$ct', not $4"
   fi
 }
 
@@ -93,7 +120,10 @@ check /companies/sinar/invoices 200 "$default_cache" text/html
 grep -q "flutter_bootstrap.js" "$work/body" && ok "a deep link is the app" || fail "a deep link is not the app"
 
 # The custom bootstrap, which registers no caching service worker.
-check /flutter_bootstrap.js 200 "$default_cache" application/javascript
+# Either JavaScript type: nginx and Vercel say application/javascript,
+# Cloudflare's asset store the newer text/javascript (RFC 9239); browsers
+# run both under nosniff.
+check /flutter_bootstrap.js 200 "$default_cache" "application/javascript|text/javascript"
 grep -q "iakauntan:no-service-worker" "$work/body" \
   && ok "the custom bootstrap is served" || fail "flutter_bootstrap.js is Flutter's default"
 check /canvaskit/canvaskit.wasm 200 "$default_cache" application/wasm

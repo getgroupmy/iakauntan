@@ -70,3 +70,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 app/screenshots/out/
+
+# The web app built for the Cloudflare copy (cloudflare/web-fallback), by CI
+/build/

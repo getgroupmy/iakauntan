@@ -6723,6 +6723,45 @@ page and renumbering would quietly break the reference.
     `getgroupmy/iakauntan`, and without it the `gethost` job's wait can
     only warn. Neither variables nor secrets can be set from a session:
     the agent proxy refuses GitHub's Actions settings paths.
+219. **iakauntan.com falls back to a Cloudflare copy when the Mac cannot
+    answer -- built 24 December, at the user's request ("Yes set up
+    fallback").** Why: on 22 December GET.host's Mac went down nine times
+    between 18:20 and 23:50 UTC (502, then 530 as the tunnel dropped; one
+    to sixteen minutes each), with five-to-nineteen-second slow spells
+    between; both deploys CI sent that day were accepted and never went
+    live. `deploy/web/README.md` has the arrangement; in short:
+
+    `cloudflare/web-fallback` is a Worker on `iakauntan.com/*` (no DNS
+    change) with the built app as static assets, `run_worker_first`. It
+    asks the Mac first and passes its answer on when the app's nginx gave
+    it -- told by the CSP that nginx puts on everything, 404s included --
+    and otherwise (any other status, an error, or no headers in 6 s)
+    serves the copy with Vercel's routes and headers, interpreted from
+    `deploy/vercel-output-config.json` and refused if that file changes
+    shape. `cloudflare/workspace-proxy` does the same for subdomains via
+    the service binding `WEB`, because its same-zone fetch of the apex
+    bypasses the route. CI: the `webcopy` job builds and deploys every
+    commit, then checks production with `web_image_check.sh` twice (the
+    copy via `x-iakauntan-copy: 1`, and the site as served); `worker`
+    waits for it, since a binding to a Worker that does not exist cannot
+    be deployed. `web_image_check.sh` gained `CHECK_HEADER`,
+    `EXPECT_SERVED_BY`, `--compressed`, and accepts either JavaScript
+    type for `flutter_bootstrap.js`.
+
+    Verified before the push: 23 + 6 Deno tests (deno floor 503 -> 532,
+    and `check_locally.sh` green over all 42 files); 13 mutants of the
+    decision logic all killed, with an unchanged control passing -- two
+    survived the first sweep and the tests were strengthened until they
+    did not (a fake body that ignored the abort signal; a stray origin
+    call that failed silently without network permission). Under
+    `wrangler dev` (workerd), 4.127.0, with a real build: 36/36 checks
+    served by a local nginx origin; 36/36 from the copy with the origin
+    down, with it answering GET.host's `404 page not found`, and with it
+    answering 502; and a hanging origin answered by the copy at 6.0 s.
+    Not verified before the push: the deploy itself, the service binding
+    at the edge, and the token's permission for a route on the apex --
+    the `webcopy` job's two production checks are the first evidence.
+    Undo: delete the route `iakauntan.com/*`.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does

@@ -151,6 +151,51 @@ To check after the switch (what it found on 22 December, a minute after):
 and delete the `WEB_HOST` variable (the Vercel job runs again on the next
 push). The two zone settings can stay as they are.
 
+## When the Mac cannot answer: the Cloudflare copy
+
+On 22 December the Mac went down nine times between 18:20 and 23:50 UTC,
+for one to sixteen minutes each (`502` from its proxy, then `530` once the
+tunnel dropped), and was sometimes five to nineteen seconds slow between.
+So iakauntan.com now has a copy of the app on Cloudflare, served only when
+the Mac fails:
+
+- **`cloudflare/web-fallback`** is a Worker on the route `iakauntan.com/*`
+  with the built app as its static assets. Every request goes to the Mac
+  first, as before; the Mac's answer is passed on untouched whenever the
+  app's own nginx gave it -- recognised by the Content-Security-Policy it
+  puts on everything, 404s included. A `502`, a `530`, GET.host's bare
+  `404 page not found` (proxy up, container gone), an error, or no headers
+  within six seconds: the copy answers instead, with the same routes and
+  headers, read from the same `deploy/vercel-output-config.json`. A copy
+  response carries `x-iakauntan-served-by: cloudflare-copy`.
+- **Company subdomains** go through `cloudflare/workspace-proxy`, whose
+  fetch of the apex goes straight to the Mac (a route cannot be the
+  target of a same-zone fetch). It makes the same test and asks the copy
+  itself, over the service binding `WEB`.
+- **CI keeps the copy current**: the `webcopy` job builds every pushed
+  commit with the Vercel job's settings, deploys it, and then checks
+  production twice with `web_image_check.sh` -- the copy itself, asked
+  for with `x-iakauntan-copy: 1`, and iakauntan.com as visitors get it.
+  The `worker` job waits for it.
+
+To look at the copy by hand while the Mac is up:
+
+```bash
+CHECK_HEADER="x-iakauntan-copy: 1" EXPECT_SERVED_BY=cloudflare-copy \
+  scripts/ci/web_image_check.sh https://iakauntan.com
+```
+
+**Taking it out of the way**: delete the route `iakauntan.com/*`
+(Cloudflare -> iakauntan.com -> Workers Routes). Requests then go straight
+to the Mac, exactly as before. Subdomains keep falling back until the
+`WEB` binding is removed from `cloudflare/workspace-proxy/wrangler.toml`.
+
+**Mixed versions.** While the Mac lags behind the branch, a page loaded
+from the Mac can fetch a later file from the copy if the Mac fails in the
+middle. Both are the same Flutter version, and the app has no service
+worker to pin a stale set, but deploys that change the app should still
+reach the Mac promptly -- which is what `GETHOST_DEPLOY_URL` is for.
+
 ## Building by hand
 
 ```bash

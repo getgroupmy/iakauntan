@@ -3219,6 +3219,11 @@ jobs:
           fi
       - run: deno check cloudflare/workspace-proxy/route_test.ts
       - run: deno test cloudflare/workspace-proxy/route_test.ts
+      # The failover to the Cloudflare copy, on the apex and on every
+      # company's subdomain (cloudflare/web-fallback/failover.js).
+      - run: deno check cloudflare/web-fallback/fallback_test.ts cloudflare/workspace-proxy/failover_test.ts
+      - run: deno test cloudflare/web-fallback/fallback_test.ts
+      - run: deno test cloudflare/workspace-proxy/failover_test.ts
 
       # The Play upload. Everything it decides before it touches the
       # network: the track allow-list that ends up in a URL path, the
@@ -4126,7 +4131,11 @@ jobs:
     # match the Vercel deploy's: what this worker serves is that bundle,
     # so the conditions for putting it in front of a tenant should not
     # be looser than the conditions for building it.
-    needs: [flutter, database, edge, migrate]
+    #
+    # `webcopy` too, and first: this Worker's service binding names the
+    # copy's Worker, and Cloudflare refuses to deploy a binding to one that
+    # does not exist yet.
+    needs: [flutter, database, edge, migrate, webcopy]
     if: >-
       github.event_name != 'pull_request' &&
       github.ref_name == github.event.repository.default_branch &&
@@ -4840,4 +4849,110 @@ jobs:
             sleep 30
           done
           echo "::error::$PROD_URL is serving ${got:-nothing readable}, not $GITHUB_SHA. Look at the deployment's log in GET.host (host.getcdn.link)."
+          exit 1
+
+  # The Cloudflare copy of the web app, and the Worker on iakauntan.com
+  # that serves it whenever GET.host cannot (cloudflare/web-fallback,
+  # deploy/web/README.md). Every request still goes to the Mac first; the
+  # copy answers only when the Mac's answer is not the app's own -- a 502,
+  # a 530, GET.host's bare 404, or nothing within six seconds. Built from
+  # the same commit, with the same settings, as the Vercel job built.
+  #
+  # The workspace proxy reaches the copy by service binding, and a Worker
+  # cannot be deployed with a binding to one that does not exist yet:
+  # the `worker` job waits for this one.
+  webcopy:
+    name: Deploy the Cloudflare copy of the web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [flutter, database, migrate]
+    if: >-
+      always() &&
+      github.event_name != 'pull_request' &&
+      github.ref_name == github.event.repository.default_branch &&
+      needs.flutter.result == 'success' &&
+      needs.database.result == 'success' &&
+      needs.migrate.result != 'failure' &&
+      needs.migrate.result != 'cancelled' &&
+      needs.migrate.outputs.superseded != 'true'
+    concurrency:
+      group: webcopy-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the API token is present, and that this is still the newest commit
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::The Cloudflare copy was not deployed. CLOUDFLARE_API_TOKEN is not set."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # An older commit's run finishing after a newer one's must not
+          # put the older build back.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::$GITHUB_REF_NAME has moved on to $head; its own run deploys the copy."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.ready.outputs.go == 'true'
+        with:
+          # The same pin as the other Flutter jobs.
+          flutter-version: 3.47.4
+          channel: stable
+          cache: true
+
+      - name: Build the web app
+        if: steps.ready.outputs.go == 'true'
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          DEMO_MODE: ${{ vars.DEMO_MODE }}
+          WEB_PUSH_PUBLIC_KEY: ${{ vars.WEB_PUSH_PUBLIC_KEY }}
+          WEB_BUILD_REF: cloudflare-copy
+          WEB_BUILD_RUN: ${{ github.run_id }}
+        run: scripts/ci/web_build.sh build/web-copy
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: '22'
+
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        working-directory: cloudflare/web-fallback
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.127.0 deploy
+          echo "### The Cloudflare copy of $GITHUB_SHA is deployed, on the route \`iakauntan.com/*\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # Two checks, both against production. The copy itself, asked for
+      # with the header that skips the Mac: this is the only way to see it
+      # while the Mac is up. Then iakauntan.com as visitors get it,
+      # whichever side answers: this is what catches a Worker that broke
+      # the passthrough. Retried, because a new deployment takes seconds
+      # to reach every Cloudflare location.
+      - name: Check the copy, and iakauntan.com as visitors get it
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if CHECK_HEADER="x-iakauntan-copy: 1" EXPECT_SERVED_BY=cloudflare-copy \
+                 scripts/ci/web_image_check.sh https://iakauntan.com "$GITHUB_SHA" > copy.txt 2>&1 \
+               && scripts/ci/web_image_check.sh https://iakauntan.com > live.txt 2>&1; then
+              tail -1 copy.txt; tail -1 live.txt
+              exit 0
+            fi
+            echo "attempt $attempt: not yet"; sleep 20
+          done
+          cat copy.txt; echo; cat live.txt
+          echo "::error::iakauntan.com or its Cloudflare copy does not answer like the Vercel deploy. To take the Worker out of the way at once, delete the route iakauntan.com/* (Cloudflare -> iakauntan.com -> Workers Routes); requests then go straight to the Mac again."
           exit 1

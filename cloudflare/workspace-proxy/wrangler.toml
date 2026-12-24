@@ -15,3 +15,12 @@ routes = [
 ]
 
 # No secrets and no variables. Everything this needs is in the URL.
+
+# The Cloudflare copy of the app (cloudflare/web-fallback), asked for when
+# the apex's origin cannot answer. A route cannot be the target of a
+# same-zone fetch, so a binding is the only way to reach it from here.
+# The Worker it names has to exist before this one deploys: the `worker`
+# job in ci.yml waits for `webcopy`.
+[[services]]
+binding = "WEB"
+service = "iakauntan-web"
