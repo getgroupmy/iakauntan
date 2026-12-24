@@ -261,10 +261,12 @@ class TheEdgeTestFloor(unittest.TestCase):
         self.assertIn("every test stopped registering", deno_said(out))
 
     def test_the_floor_is_the_measured_number(self):
-        """503 over 40 files, which is 467 in supabase/functions plus the
-        three outside it."""
+        """532 over 42 files, measured by check_locally.sh on 24 December:
+        503 over 40 until the Cloudflare copy's two test files
+        (cloudflare/web-fallback/fallback_test.ts, 23 tests, and
+        cloudflare/workspace-proxy/failover_test.ts, 6)."""
         self.assertEqual(caf.floor_value(caf.DENO_FLOOR_FILE.read_text()),
-                         "503")
+                         "532")
 
 
 REAL_DART_STEP = caf.ci_step(caf.WORKFLOW.read_text(), caf.DART_STEP)
