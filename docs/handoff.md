@@ -6723,6 +6723,20 @@ page and renumbering would quietly break the reference.
     `getgroupmy/iakauntan`, and without it the `gethost` job's wait can
     only warn. Neither variables nor secrets can be set from a session:
     the agent proxy refuses GitHub's Actions settings paths.
+
+    **Settled on 22-24 December.** The user set all three: `WEB_HOST`
+    (after saving it, at first, where `vars` could not see it), the
+    `GETHOST_DEPLOY_URL` secret (first the GitHub webhook address, which
+    the `gethost` job now names when it sees it, then the "Any CI job"
+    link), and the GET.host GitHub token's access to this repository; and
+    removed Vercel's GitHub app, so commits no longer carry its red
+    "Account is blocked". The first deploy from CI to land: run
+    51543422697 on 8191a78, GET.host deployment `yhrec5olr9888a6u`, its
+    status `pending` then `success` ("Live at http://iakauntan.com") on
+    the commit, and iakauntan.com serving 8191a78 on the first check --
+    about a minute from request to live. The deploys sent on 22 December
+    (e9dbbe9, ddf13d7) never went live, during the hours the Mac was
+    unstable; why is in GET.host's own logs, not seen from here.
 219. **iakauntan.com falls back to a Cloudflare copy when the Mac cannot
     answer -- built 24 December, at the user's request ("Yes set up
     fallback").** Why: on 22 December GET.host's Mac went down nine times
@@ -6762,6 +6776,19 @@ page and renumbering would quietly break the reference.
     at the edge, and the token's permission for a route on the apex --
     the `webcopy` job's two production checks are the first evidence.
     Undo: delete the route `iakauntan.com/*`.
+
+    **Live, 24 December, run 51543422697 on 8191a78** (5389bca's run went
+    red first: `check_assertion_floor_test.py` pins the Deno floor and
+    still said 503). `webcopy` deployed and passed both production checks;
+    `worker` deployed with the `WEB` binding. Read back through the
+    Cloudflare connector: route `iakauntan.com/*` -> `iakauntan-web`,
+    `*.iakauntan.com/*` -> `iakauntan-workspace-proxy`. By hand: the
+    copy, asked for with `x-iakauntan-copy: 1`, 36 of 36 and naming
+    8191a78 (`ref: cloudflare-copy`); iakauntan.com as served, every check
+    passing, answered by the Mac (no `x-iakauntan-served-by`);
+    `sinar.iakauntan.com` 200. Not yet seen: the copy answering a real
+    outage of the Mac -- that waits for the next one, and the
+    `x-iakauntan-served-by` header will say so when it happens.
 And four things that are **known-unverified and must be described that
 way** rather than as working: the voice-note mime-type fix; whether the
 `google-services` Gradle plugin actually applied — the build log does
